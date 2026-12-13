@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3"]
+status.code = 0
+fs.sandbox = true

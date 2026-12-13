@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--project-hcl-files", "env.hcl"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,44 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+  dir: network-account/eu-west-1/network/transit-gateway
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../env-a/network/vpc/terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  dir: prod/eu-west-1/_global/route53/test-zone
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  dir: prod/eu-west-1/env-a/network/vpc
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

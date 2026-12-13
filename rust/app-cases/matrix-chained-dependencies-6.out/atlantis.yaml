@@ -1,0 +1,54 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: dependency
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../dependency/terragrunt.hcl
+  dir: depender
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../depender/terragrunt.hcl
+    - ../dependency/terragrunt.hcl
+    - nested/terragrunt.hcl
+  dir: depender_on_depender
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../dependency/terragrunt.hcl
+  dir: depender_on_depender/nested
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

@@ -1,0 +1,4 @@
+/target
+/.claude
+/rust/app-cases/replay-report.md
+/rust/app-cases/replay-report.json

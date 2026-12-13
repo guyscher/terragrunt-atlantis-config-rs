@@ -1,0 +1,5 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--preserve-workflows=false"]
+status.code = 0
+fs.sandbox = true
+fs.base = "old-2.in"

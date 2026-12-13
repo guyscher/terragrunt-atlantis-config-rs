@@ -1,0 +1,16 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+    - ../terraform-another-module/*.tf*
+    - ../terraform-module/*.tf*
+    - ../terraform-module/nested-module/*.tf*
+  dir: terraform
+  name: terraform
+version: 3

@@ -1,0 +1,67 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: child_that_does_not_override
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: child_that_overrides
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements: []
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: child_that_overrides_to_empty
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: standalone_module_that_does_not_specify
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: standalone_module_that_specifies
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements: []
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: standalone_module_that_specifies_empty
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

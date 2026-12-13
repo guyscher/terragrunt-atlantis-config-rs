@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]
+status.code = 0
+fs.sandbox = true

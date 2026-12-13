@@ -1,0 +1,2 @@
+time="2026-12-13T16:28:[..]+02:00" level=info msg="Could not find an old config file. Starting from scratch"
+Error: extra_atlantis_dependencies contains non-string value at position 4

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  UPSTREAM_REPO: https://github.com/transcend-io/terragrunt-atlantis-config
+  UPSTREAM_TAG: v1.21.1
+
+jobs:
+  test:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  parity:
+    name: Same output as the original
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Build the original
+        run: |
+          git clone --depth 1 --branch "$UPSTREAM_TAG" "$UPSTREAM_REPO" "$RUNNER_TEMP/upstream"
+          cd "$RUNNER_TEMP/upstream"
+          go build -o "$RUNNER_TEMP/tac-go" .
+      - run: cargo build --release --locked
+      - name: Compare with the original on every case
+        run: |
+          python3 scripts/difftest.py "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/tac-go" \
+            target/release/terragrunt-atlantis-config
+
+  replay:
+    name: Replay the recording of the original
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install rust-anything
+        run: cargo install rust-anything --locked --version 5.3.1
+      - run: cargo build --release --locked
+      - run: rust-anything app replay . --build target/release/terragrunt-atlantis-config
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replay-report
+          path: rust/app-cases/replay-report.md

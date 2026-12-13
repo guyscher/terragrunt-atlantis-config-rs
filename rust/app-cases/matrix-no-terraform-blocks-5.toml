@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--execution-order-groups", "--depends-on", "--create-project-name"]
+status.code = 0
+fs.sandbox = true

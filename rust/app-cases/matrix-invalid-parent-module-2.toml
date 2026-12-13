@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]
+status.code = 1
+fs.sandbox = true

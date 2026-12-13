@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples_errors/extra_dependency_error"]
+status.code = 1
+fs.sandbox = true
