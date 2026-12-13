@@ -966,8 +966,9 @@ fn included_by_earlier(candidates: &[&String]) -> Vec<bool> {
     skipped
 }
 
-/// Runs the generator and returns the YAML document.
-pub fn run(mut o: Opts) -> Res<String> {
+/// Runs the generator and returns the YAML document and the number of
+/// projects in it.
+pub fn run(mut o: Opts) -> Res<(String, usize)> {
     o.git_root = format!("{}/", paths::abs(&o.git_root));
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(o.num_executors.max(1))
@@ -977,7 +978,7 @@ pub fn run(mut o: Opts) -> Res<String> {
     pool.install(|| run_inner(o))
 }
 
-fn run_inner(o: Opts) -> Res<String> {
+fn run_inner(o: Opts) -> Res<(String, usize)> {
     let git_root = o.git_root.clone();
     let mut working_dirs = vec![git_root.clone()];
     let mut project_hcl_dir_map: HashMap<String, Vec<String>> = HashMap::new();
@@ -1148,7 +1149,7 @@ fn run_inner(o: Opts) -> Res<String> {
     if let Some(w) = workflows {
         doc.push(("workflows".into(), w));
     }
-    Ok(yaml::emit(&Y::Map(doc)))
+    Ok((yaml::emit(&Y::Map(doc)), projects.len()))
 }
 
 #[cfg(test)]
