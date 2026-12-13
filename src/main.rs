@@ -19,6 +19,9 @@ mod yaml;
 
 use clap::{ArgAction, Args, Parser, Subcommand};
 
+/// Set this environment variable to leave out the start and end lines.
+const QUIET_ENV: &str = "TERRAGRUNT_ATLANTIS_CONFIG_QUIET";
+
 /// The upstream release whose behaviour this port reproduces.
 const UPSTREAM_VERSION: &str = "1.21.1";
 
@@ -193,13 +196,37 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         execution_order_groups: a.execution_order_groups,
         depends_on: a.depends_on,
     };
-    let yaml = generate::run(opts)?;
-    if output_path.is_empty() {
+    // A line when the run starts and one when it ends, so that a run with
+    // no errors still shows up in the Atlantis hook output. They go to
+    // standard error, which keeps standard output clean for the config.
+    let status = std::env::var_os(QUIET_ENV).is_none();
+    let started = std::time::Instant::now();
+    if status {
+        let scope = if opts.filter_paths.is_empty() {
+            "no filters".to_string()
+        } else {
+            format!("{} filter(s)", opts.filter_paths.len())
+        };
+        eprintln!(
+            "terragrunt-atlantis-config: generating Atlantis config for {} ({scope})",
+            opts.git_root
+        );
+    }
+    let (yaml, projects) = generate::run(opts)?;
+    let destination = if output_path.is_empty() {
         print!("{yaml}");
+        "standard output".to_string()
     } else {
         // The original ignores a failed write; reporting it is safer.
         std::fs::write(&output_path, yaml)
             .map_err(|e| format!("failed to write {output_path}: {e}"))?;
+        output_path
+    };
+    if status {
+        eprintln!(
+            "terragrunt-atlantis-config: done, wrote {projects} project(s) to {destination} in {:.2}s",
+            started.elapsed().as_secs_f64()
+        );
     }
     Ok(())
 }

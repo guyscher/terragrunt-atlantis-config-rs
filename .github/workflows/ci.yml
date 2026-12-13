@@ -63,7 +63,7 @@ jobs:
       - name: Install rust-anything
         run: cargo install rust-anything --locked --version 5.3.1
       - run: cargo build --release --locked
-      - run: rust-anything app replay . --build target/release/terragrunt-atlantis-config
+      - run: rust-anything app replay . --build scripts/replay-build.sh
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

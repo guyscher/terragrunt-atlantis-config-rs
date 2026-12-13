@@ -126,7 +126,7 @@ build against the recording, with no Go toolchain needed:
 
 ```sh
 cargo install rust-anything --locked
-rust-anything app replay . --build target/release/terragrunt-atlantis-config
+rust-anything app replay . --build scripts/replay-build.sh
 ```
 
 `scripts/compare-repo.sh` runs both binaries against a repository of your
@@ -138,10 +138,12 @@ the cases above cover the original's fixtures, not your configs.
 Output is the same; these are the places where behaviour is not.
 
 - **Logging.** The original logs a line per project to standard error. This
-  port prints nothing when it succeeds, apart from the warning about
-  dependency cycles, and one `Error: ...` line when it fails. Without
-  `--output`, the config is printed to standard output (the original writes
-  it through its logger).
+  port prints one line when it starts and one when it finishes (with the
+  number of projects and the time taken), the warning about dependency
+  cycles, and one `Error: ...` line when it fails. Set
+  `TERRAGRUNT_ATLANTIS_CONFIG_QUIET=1` to leave out the start and end lines.
+  Without `--output`, the config is printed to standard output (the original
+  writes it through its logger).
 - **Exit status.** Every failure exits 1. A failure to write the output
   file is reported; the original ignores it.
 - **Cache directories.** `.terragrunt-cache` and `.terraform` directories
