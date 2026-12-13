@@ -1,0 +1,44 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - '**/*.hcl'
+    - '**/*.tf*'
+    - ../../../terragrunt.hcl
+    - ../../../_envcommon/mysql.hcl
+    - ../../account.hcl
+    - ../region.hcl
+    - ../../../_envcommon/webserver-cluster.hcl
+  dir: non-prod/us-east-1/qa
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - '**/*.hcl'
+    - '**/*.tf*'
+    - ../../../terragrunt.hcl
+    - ../../../_envcommon/mysql.hcl
+    - ../../account.hcl
+    - ../region.hcl
+    - ../../../_envcommon/webserver-cluster.hcl
+  dir: non-prod/us-east-1/stage
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - '**/*.hcl'
+    - '**/*.tf*'
+    - ../../../terragrunt.hcl
+    - ../../../_envcommon/mysql.hcl
+    - ../../account.hcl
+    - ../region.hcl
+    - ../../../_envcommon/webserver-cluster.hcl
+  dir: prod/us-east-1/prod
+version: 3

@@ -1,0 +1,52 @@
+time="2026-12-13T16:28:[..]+02:00" level=info msg="Could not find an old config file. Starting from scratch"
+[0;90m16:28:[..][0m [0;31mERROR [0m Error: Error in function call
+
+
+[0;90m16:28:[..][0m [0;31mERROR [0m   on [CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl line 9, in locals:
+
+[0;90m16:28:[..][0m [0;31mERROR [0m    9:     find_in_parent_folders("account.hcl"),
+
+[0;90m16:28:[..][0m [0;31mERROR [0m 
+
+[0;90m16:28:[..][0m [0;31mERROR [0m Call to function "find_in_parent_folders" failed: ParentFileNotFoundError: Could
+not find a account.hcl in any of the parent folders of
+[CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl.
+Cause: Traversed all the way to the root..
+
+
+[0;90m16:28:[..][0m [0;31mERROR [0m Error: Error in function call
+
+
+[0;90m16:28:[..][0m [0;31mERROR [0m   on [CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl line 10, in locals:
+
+[0;90m16:28:[..][0m [0;31mERROR [0m   10:     find_in_parent_folders("region.hcl"),
+
+[0;90m16:28:[..][0m [0;31mERROR [0m 
+
+[0;90m16:28:[..][0m [0;31mERROR [0m Call to function "find_in_parent_folders" failed: ParentFileNotFoundError: Could
+not find a region.hcl in any of the parent folders of
+[CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl.
+Cause: Traversed all the way to the root..
+
+
+[0;90m16:28:[..][0m [0;31mERROR [0m Error: Error in function call
+
+
+[0;90m16:28:[..][0m [0;31mERROR [0m   on [CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl line 11, in locals:
+
+[0;90m16:28:[..][0m [0;31mERROR [0m   11:     find_in_parent_folders("env.hcl"),
+
+[0;90m16:28:[..][0m [0;31mERROR [0m 
+
+[0;90m16:28:[..][0m [0;31mERROR [0m Call to function "find_in_parent_folders" failed: ParentFileNotFoundError: Could
+not find a env.hcl in any of the parent folders of
+[CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl.
+Cause: Traversed all the way to the root..
+
+
+[0;90m16:28:[..][0m [0;33mWARN  [0m Using `terragrunt.hcl` as the root of Terragrunt configurations is an anti-pattern, and no longer recommended. In a future version of Terragrunt, this will result in an error. You are advised to use a differently named file like `root.hcl` instead. For more information, see https://terragrunt.gruntwork.io/docs/migrate/migrating-from-root-terragrunt-hcl
+time="2026-12-13T16:28:[..]+02:00" level=info msg="Created project for [CWD]/test_examples/project_hcl_with_project_marker/non-prod/us-east-1/qa/mysql/terragrunt.hcl"
+time="2026-12-13T16:28:[..]+02:00" level=info msg="Created project for [CWD]/test_examples/project_hcl_with_project_marker/non-prod/us-east-1/qa/webserver-cluster/terragrunt.hcl"
+time="2026-12-13T16:28:[..]+02:00" level=info msg="Created project for [CWD]/test_examples/project_hcl_with_project_marker/non-prod/us-east-1/stage/mysql/terragrunt.hcl"
+time="2026-12-13T16:28:12+02:00" level=info msg="Created project for [CWD]/test_examples/project_hcl_with_project_marker/non-prod/us-east-1/stage/webserver-cluster/terragrunt.hcl"
+Error: [CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl:9,5-28: Error in function call; Call to function "find_in_parent_folders" failed: ParentFileNotFoundError: Could not find a account.hcl in any of the parent folders of [CWD]/test_examples/project_hcl_with_project_marker/terragrunt.hcl. Cause: Traversed all the way to the root.., and 2 other diagnostic(s)

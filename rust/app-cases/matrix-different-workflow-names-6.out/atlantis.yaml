@@ -1,0 +1,38 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: defaultWorkflow
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: workflowA
+  terraform_version: 1.2.3
+  workflow: workflowA
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: workflowB
+  terraform_version: 1.2.3
+  workflow: workflowB
+version: 3

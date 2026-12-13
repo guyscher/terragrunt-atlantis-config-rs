@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker"]
+status.code = 0
+fs.sandbox = true

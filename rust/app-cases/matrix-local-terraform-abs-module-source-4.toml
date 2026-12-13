@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--ignore-dependency-blocks"]
+status.code = 0
+fs.sandbox = true

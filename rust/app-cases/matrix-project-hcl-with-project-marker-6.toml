@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]
+status.code = 0
+fs.sandbox = true

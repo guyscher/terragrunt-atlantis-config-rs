@@ -1,0 +1,17 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: child
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

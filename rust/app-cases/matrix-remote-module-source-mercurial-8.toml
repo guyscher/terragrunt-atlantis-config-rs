@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]
+status.code = 0
+fs.sandbox = true

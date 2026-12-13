@@ -1,0 +1,38 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../parent/terragrunt.hcl
+    - some_parent_dep
+    - ../file_in_parent_of_child.json
+    - ../../parent/folder_under_parent/common_tags.hcl
+    - some_child_dep
+  dir: deep/child
+  terraform_version: 1.2.3
+  workflow: wf
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../parent/terragrunt.hcl
+    - some_parent_dep
+    - local_tags.yaml
+    - ../file_in_parent_of_child.json
+    - ../../parent/folder_under_parent/common_tags.hcl
+    - some_child_dep
+  dir: deep_with_local_tags_file/child
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

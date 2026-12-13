@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir"]
+status.code = 0
+fs.sandbox = true

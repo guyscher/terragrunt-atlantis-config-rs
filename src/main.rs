@@ -1,0 +1,222 @@
+//! terragrunt-atlantis-config: generates an Atlantis repo config for a
+//! repository of terragrunt projects.
+//!
+//! A Rust port of <https://github.com/transcend-io/terragrunt-atlantis-config>
+//! (v1.21.1) with the same command line and byte-identical output.
+
+mod ast;
+mod eval;
+mod funcs;
+mod generate;
+mod hclparse;
+mod json_cfg;
+mod parse;
+mod paths;
+mod tfmod;
+mod tg;
+mod value;
+mod yaml;
+
+use clap::{ArgAction, Args, Parser, Subcommand};
+
+/// The upstream release whose behaviour this port reproduces.
+const UPSTREAM_VERSION: &str = "1.21.1";
+
+#[derive(Parser)]
+#[command(
+    name = "terragrunt-atlantis-config",
+    about = "Generates Atlantis Config for Terragrunt projects",
+    disable_version_flag = true
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Makes atlantis config
+    Generate(Box<GenerateArgs>),
+    /// Version of terragrunt-atlantis-config
+    Version,
+}
+
+/// Boolean flags follow the original's conventions: `--flag`,
+/// `--flag=true` and `--flag=false`.
+#[derive(Args)]
+struct GenerateArgs {
+    /// Enable auto plan. Default is disabled
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    autoplan: bool,
+
+    /// Enable auto merge. Default is disabled
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    automerge: bool,
+
+    /// Ignore parent terragrunt configs (those which don't reference a terraform module). Default is enabled
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = true, default_missing_value = "true")]
+    ignore_parent_terragrunt: bool,
+
+    /// Create a project for the parent terragrunt configs (those which don't reference a terraform module). Default is disabled
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    create_parent_project: bool,
+
+    /// When true, dependencies found in `dependency` blocks will be ignored
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    ignore_dependency_blocks: bool,
+
+    /// Enables plans and applys to happen in parallel. Default is enabled
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = true, default_missing_value = "true")]
+    parallel: bool,
+
+    /// Use different workspace for each project. Default is use default workspace
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    create_workspace: bool,
+
+    /// Add different name for each project. Default is false
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    create_project_name: bool,
+
+    /// Preserves workflows from old output files. Default is true
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = true, default_missing_value = "true")]
+    preserve_workflows: bool,
+
+    /// Preserves projects from old output files to enable incremental builds. Default is false
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    preserve_projects: bool,
+
+    /// When true, a module depends not only on its dependencies, but on all dependencies of its dependencies all the way down. Default is true
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = true, default_missing_value = "true")]
+    cascade_dependencies: bool,
+
+    /// Name of the workflow to be customized in the atlantis server. Default is to not set
+    #[arg(long, default_value = "")]
+    workflow: String,
+
+    /// Requirements that must be satisfied before `atlantis apply` can be run. Can be overridden by locals
+    #[arg(long, value_delimiter = ',', action = ArgAction::Append)]
+    apply_requirements: Vec<String>,
+
+    /// Path of the file where configuration will be generated. Default is not to write to file
+    #[arg(long, default_value = "")]
+    output: String,
+
+    /// Comma-separated paths or glob expressions to the directories you want scope down the config for. Default is all files in root
+    #[arg(long, value_delimiter = ',', action = ArgAction::Append)]
+    filter: Vec<String>,
+
+    /// Path to the root directory of the git repo you want to build config for. Default is current dir
+    #[arg(long)]
+    root: Option<String>,
+
+    /// Default terraform version to specify for all modules. Can be overriden by locals
+    #[arg(long, default_value = "")]
+    terraform_version: String,
+
+    /// Number of executors used for parallel generation of projects. Default is 15
+    #[arg(long, default_value_t = 15)]
+    num_executors: i64,
+
+    /// Comma-separated names of arbitrary hcl files in the terragrunt hierarchy to create Atlantis projects for. Disables the --filter flag
+    #[arg(long, value_delimiter = ',', action = ArgAction::Append)]
+    project_hcl_files: Vec<String>,
+
+    /// Creates Atlantis projects for terragrunt child modules below the directories containing the HCL files defined in --project-hcl-files
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    create_hcl_project_childs: bool,
+
+    /// Creates Atlantis projects for terragrunt child modules outside the directories containing the HCL files defined in --project-hcl-files
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = true, default_missing_value = "true")]
+    create_hcl_project_external_childs: bool,
+
+    /// Creates Atlantis projects only for project hcl files with locals: atlantis_project = true
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    use_project_markers: bool,
+
+    /// Computes execution_order_groups for projects
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    execution_order_groups: bool,
+
+    /// Computes depends_on for projects. Requires --create-project-name.
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    depends_on: bool,
+
+    /// Positional arguments are accepted and ignored, as in the original.
+    #[arg(hide = true)]
+    ignored: Vec<String>,
+}
+
+fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), String> {
+    if a.depends_on && !create_project_name_given {
+        return Err("required flag(s) \"create-project-name\" not set".into());
+    }
+    let _ = (a.create_parent_project, &a.ignored);
+    let output_path = a.output.clone();
+    let opts = generate::Opts {
+        git_root: a.root.unwrap_or_else(|| paths::cwd().to_string()),
+        autoplan: a.autoplan,
+        automerge: a.automerge,
+        ignore_parent_terragrunt: a.ignore_parent_terragrunt,
+        ignore_dependency_blocks: a.ignore_dependency_blocks,
+        parallel: a.parallel,
+        create_workspace: a.create_workspace,
+        create_project_name: a.create_project_name,
+        default_terraform_version: a.terraform_version,
+        default_workflow: a.workflow,
+        filter_paths: a.filter,
+        output_path: a.output,
+        preserve_workflows: a.preserve_workflows,
+        preserve_projects: a.preserve_projects,
+        cascade_dependencies: a.cascade_dependencies,
+        default_apply_requirements: a.apply_requirements,
+        num_executors: a.num_executors.max(1) as usize,
+        project_hcl_files: a.project_hcl_files,
+        create_hcl_project_childs: a.create_hcl_project_childs,
+        create_hcl_project_external_childs: a.create_hcl_project_external_childs,
+        use_project_markers: a.use_project_markers,
+        execution_order_groups: a.execution_order_groups,
+        depends_on: a.depends_on,
+    };
+    let yaml = generate::run(opts)?;
+    if output_path.is_empty() {
+        print!("{yaml}");
+    } else {
+        // The original ignores a failed write; reporting it is safer.
+        std::fs::write(&output_path, yaml)
+            .map_err(|e| format!("failed to write {output_path}: {e}"))?;
+    }
+    Ok(())
+}
+
+fn main() {
+    let cli = Cli::parse();
+    match cli.command {
+        Command::Version => println!(
+            "terragrunt-atlantis-config {} (Rust port; output-compatible with upstream v{UPSTREAM_VERSION})",
+            env!("CARGO_PKG_VERSION")
+        ),
+        Command::Generate(args) => {
+            let given = std::env::args().any(|a| a.starts_with("--create-project-name"));
+            if let Err(e) = generate(*args, given) {
+                eprintln!("Error: {e}");
+                std::process::exit(1);
+            }
+        }
+    }
+}

@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--apply-requirements=approved,mergeable"]
+status.code = 0
+fs.sandbox = true

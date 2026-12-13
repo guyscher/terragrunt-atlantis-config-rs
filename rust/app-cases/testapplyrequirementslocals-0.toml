@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,22 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: .
+  workflow: workflowSpecifiedInParent
+  workspace: _
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: child
+  workflow: workflowSpecifiedInChild
+  workspace: child
+version: 3

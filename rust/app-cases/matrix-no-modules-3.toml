@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--cascade-dependencies=false"]
+status.code = 0
+fs.sandbox = true

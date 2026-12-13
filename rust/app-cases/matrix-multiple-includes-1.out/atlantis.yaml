@@ -1,0 +1,43 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../use_terraform_12_parent.hcl
+    - ../use_terraform_13_parent.hcl
+  dir: includes_tf_12_then_13
+  name: includes_tf_12_then_13
+  terraform_version: 0.13.9001
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../use_terraform_13_parent.hcl
+    - ../use_terraform_12_parent.hcl
+  dir: includes_tf_13_then_12
+  name: includes_tf_13_then_12
+  terraform_version: 0.12.9001
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../use_terraform_12_parent.hcl
+  dir: uses_terraform_12
+  name: uses_terraform_12
+  terraform_version: 0.12.9001
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../use_terraform_13_parent.hcl
+  dir: uses_terraform_13
+  name: uses_terraform_13
+  terraform_version: 0.13.9001
+version: 3

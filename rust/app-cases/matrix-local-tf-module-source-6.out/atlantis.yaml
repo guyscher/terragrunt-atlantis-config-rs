@@ -1,0 +1,20 @@
+automerge: true
+parallel_apply: false
+parallel_plan: false
+projects:
+- apply_requirements:
+  - approved
+  - mergeable
+  autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+    - ../terraform-another-module/*.tf*
+    - ../terraform-module/*.tf*
+    - ../terraform-module/nested-module/*.tf*
+  dir: terraform
+  terraform_version: 1.2.3
+  workflow: wf
+version: 3

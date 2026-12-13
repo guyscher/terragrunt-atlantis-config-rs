@@ -1,0 +1,38 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: .
+  terraform_version: 0.12.9001
+  workspace: _
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: inherit_from_parent
+  terraform_version: 0.12.9001
+  workspace: inherit_from_parent
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: override_parent
+  terraform_version: 0.13.9001
+  workspace: override_parent
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: use_flag_default
+  workspace: use_flag_default
+version: 3
