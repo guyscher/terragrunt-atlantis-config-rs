@@ -51,10 +51,12 @@ jobs:
         if: contains(matrix.target, 'musl')
         run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
       - run: cargo build --release --locked --target ${{ matrix.target }}
+      # `file` says "statically linked" for aarch64 and "static-pie linked"
+      # for x86_64; both are static.
       - name: Check the binary is static
         if: contains(matrix.target, 'musl')
         run: |
-          file "target/${{ matrix.target }}/release/terragrunt-atlantis-config" | tee /dev/stderr | grep -q "statically linked"
+          file "target/${{ matrix.target }}/release/terragrunt-atlantis-config" | tee /dev/stderr | grep -qE "statically linked|static-pie linked"
       - name: Package
         shell: bash
         run: |
