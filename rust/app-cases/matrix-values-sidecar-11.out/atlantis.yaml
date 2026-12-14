@@ -1,0 +1,14 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: .
+  execution_order_group: 0
+  name: _
+  workflow: values-staging
+version: 3

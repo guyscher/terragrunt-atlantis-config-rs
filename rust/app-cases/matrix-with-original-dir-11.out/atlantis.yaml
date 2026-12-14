@@ -1,0 +1,27 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  dir: dependency
+  execution_order_group: 0
+  name: dependency
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+    - ../common/terragrunt.hcl
+    - ../dependency/terragrunt.hcl
+  depends_on:
+  - dependency
+  dir: child
+  execution_order_group: 1
+  name: child
+version: 3

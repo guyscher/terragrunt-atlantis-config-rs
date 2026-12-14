@@ -14,9 +14,12 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # The maintained original. The port is compared with its library engine.
+  # The maintained original. The port is compared with both of its engines.
   UPSTREAM_REPO: https://github.com/dbccompany/terragrunt-atlantis-config
   UPSTREAM_TAG: v1.26.5
+  # The cli engine runs this terragrunt.
+  TERRAGRUNT_VERSION: v1.2.1
+  TERRAGRUNT_SHA256: f2f6238ad2348855a4e876b90fd31f3f5d106bb234794202a00b2bcc139fa753
 
 jobs:
   test:
@@ -47,6 +50,15 @@ jobs:
           cache: false
       - name: Build the original
         run: cd "$RUNNER_TEMP/upstream" && go build -o "$RUNNER_TEMP/tac-go" .
+      - name: Install terragrunt
+        run: |
+          mkdir -p "$RUNNER_TEMP/terragrunt"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/terragrunt/terragrunt" \
+            "https://github.com/gruntwork-io/terragrunt/releases/download/$TERRAGRUNT_VERSION/terragrunt_linux_amd64"
+          echo "$TERRAGRUNT_SHA256  $RUNNER_TEMP/terragrunt/terragrunt" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/terragrunt/terragrunt"
+          echo "$RUNNER_TEMP/terragrunt" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/terragrunt/terragrunt" --version
       - run: cargo build --release --locked
       - name: Compare with the original on every case
         run: |
@@ -55,6 +67,15 @@ jobs:
       - name: Compare on --exclude, failing configs and command execution
         run: |
           python3 scripts/check-flags.py "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/tac-go" \
+            target/release/terragrunt-atlantis-config
+      - name: Compare with the original's cli engine on every case
+        run: |
+          terragrunt --version
+          ENGINE=cli python3 scripts/difftest.py "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/tac-go" \
+            target/release/terragrunt-atlantis-config
+      - name: Compare which engine is chosen when none is named
+        run: |
+          ENGINE=auto python3 scripts/difftest.py "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/tac-go" \
             target/release/terragrunt-atlantis-config
 
   replay:

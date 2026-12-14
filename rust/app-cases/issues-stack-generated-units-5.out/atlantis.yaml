@@ -1,0 +1,29 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: live/prod/local-addons
+  execution_order_group: 0
+  name: live_prod_local-addons
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: live/prod/main
+  execution_order_group: 0
+  name: live_prod_main
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: units/vpc
+  execution_order_group: 0
+  name: units_vpc
+version: 3

@@ -1,0 +1,35 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: ws
+  execution_order_group: 0
+  name: ws
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  depends_on:
+  - ws
+  dir: ws/job_a
+  execution_order_group: 1
+  name: ws_job_a
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+  depends_on:
+  - ws
+  dir: ws/job_b
+  execution_order_group: 1
+  name: ws_job_b
+version: 3

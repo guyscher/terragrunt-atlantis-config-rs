@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--execution-order-groups", "--depends-on", "--create-project-name"]
+status.code = 0
+fs.sandbox = true

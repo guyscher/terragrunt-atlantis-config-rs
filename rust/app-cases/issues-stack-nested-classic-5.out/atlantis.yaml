@@ -1,0 +1,21 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: catalog/vpc-stack/vpc
+  execution_order_group: 0
+  name: catalog_vpc-stack_vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: live/vpc/something
+  execution_order_group: 0
+  name: live_vpc_something
+version: 3

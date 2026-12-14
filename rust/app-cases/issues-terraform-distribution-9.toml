@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]
+status.code = 0
+fs.sandbox = true

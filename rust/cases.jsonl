@@ -32,7 +32,6 @@
 {"name": "TestFilterFlagWithInfraLiveProd-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--filter", "test_examples/terragrunt-infrastructure-live-example/prod"]}
 {"name": "TestFilterFlagWithInfraLiveNonProd-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--filter", "test_examples/terragrunt-infrastructure-live-example/non-prod"]}
 {"name": "TestFilterGlobFlagWithInfraLiveMySql-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--filter", "test_examples/terragrunt-infrastructure-live-example/*/*/*/mysql"]}
-{"name": "TestRemoteModuleSourceBitbucket-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket"]}
 {"name": "TestRemoteModuleSourceGCS-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs"]}
 {"name": "TestRemoteModuleSourceGitHTTPS-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https"]}
 {"name": "TestRemoteModuleSourceGitSCPLike-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like"]}
@@ -44,19 +43,21 @@
 {"name": "TestRemoteModuleSourceMercurial-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial"]}
 {"name": "TestRemoteModuleSourceS3-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3"]}
 {"name": "TestRemoteModuleSourceTerraformRegistry-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry"]}
-{"name": "TestEnvHCLProjectsNoChilds-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples", "--project-hcl-files=env.hcl", "--create-hcl-project-childs=false", "--create-hcl-project-external-childs=false"]}
-{"name": "TestEnvHCLProjectsSubChilds-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples", "--project-hcl-files=env.hcl", "--create-hcl-project-childs=true", "--create-hcl-project-external-childs=false"]}
-{"name": "TestEnvHCLProjectsExternalChilds-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples", "--project-hcl-files=env.hcl", "--create-hcl-project-childs=false", "--create-hcl-project-external-childs=true"]}
-{"name": "TestEnvHCLProjectsAllChilds-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples", "--project-hcl-files=env.hcl", "--create-hcl-project-childs=true", "--create-hcl-project-external-childs=true"]}
 {"name": "TestEnvHCLProjectMarker-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--project-hcl-files=env.hcl", "--use-project-markers=true"]}
 {"name": "TestWithOriginalDir-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir"]}
 {"name": "TestWithExecutionOrderGroups-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--execution-order-groups"]}
 {"name": "TestWithExecutionOrderGroupsAndDependsOn-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--execution-order-groups", "--depends-on", "--create-project-name"]}
 {"name": "TestWithDependsOn-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--depends-on", "--create-project-name"]}
 {"name": "TestOpenTofuProviderSyntax-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax"]}
+{"name": "TestStacksHclExample-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--enable-stacks"]}
+{"name": "TestStacksHclExampleWithAllFlags-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--enable-stacks", "--autoplan", "--create-project-name", "--create-workspace", "--stack-workflow", "terragrunt-stack"]}
 {"name": "TestStacksHclExampleWithoutStacksFlag-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example"]}
+{"name": "TestStacksLocalUnits-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--enable-stacks"]}
 {"name": "TestStacksLocalUnitsWithoutStacksFlag-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units"]}
+{"name": "TestStacksBasicFromDefinitionFile-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--enable-stacks", "--stack-definition-file", "atlantis-stacks.yaml", "--create-project-name"]}
 {"name": "TestStacksBasicDefinitionFileIgnoredWithoutStacksFlag-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic"]}
+{"name": "TestStacksWithPatterns-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--enable-stacks", "--stack-definition-file", "atlantis-stacks.yaml", "--create-project-name"]}
+{"name": "TestStacksWithNestedStacksAndUnits-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--enable-stacks", "--create-project-name"]}
 {"name": "TestStacksNestedWithoutStacksFlag-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested"]}
 {"name": "matrix-apply_requirements_overrides-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--autoplan", "--create-project-name"]}
 {"name": "matrix-apply_requirements_overrides-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -67,6 +68,8 @@
 {"name": "matrix-apply_requirements_overrides-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-apply_requirements_overrides-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-apply_requirements_overrides-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-apply_requirements_overrides-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--enable-stacks"]}
+{"name": "matrix-apply_requirements_overrides-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/apply_requirements_overrides", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-autoplan-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan"]}
 {"name": "matrix-autoplan-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--autoplan", "--create-project-name"]}
 {"name": "matrix-autoplan-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -77,6 +80,8 @@
 {"name": "matrix-autoplan-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-autoplan-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-autoplan-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-autoplan-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--enable-stacks"]}
+{"name": "matrix-autoplan-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/autoplan", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-basic_module-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--autoplan", "--create-project-name"]}
 {"name": "matrix-basic_module-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-basic_module-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--cascade-dependencies=false"]}
@@ -86,6 +91,8 @@
 {"name": "matrix-basic_module-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-basic_module-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-basic_module-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-basic_module-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--enable-stacks"]}
+{"name": "matrix-basic_module-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-chained_dependencies-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies"]}
 {"name": "matrix-chained_dependencies-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--autoplan", "--create-project-name"]}
 {"name": "matrix-chained_dependencies-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -94,6 +101,8 @@
 {"name": "matrix-chained_dependencies-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-chained_dependencies-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-chained_dependencies-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-chained_dependencies-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--enable-stacks"]}
+{"name": "matrix-chained_dependencies-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/chained_dependencies", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-child_and_parent_specify_workflow-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--autoplan", "--create-project-name"]}
 {"name": "matrix-child_and_parent_specify_workflow-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-child_and_parent_specify_workflow-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--cascade-dependencies=false"]}
@@ -103,6 +112,8 @@
 {"name": "matrix-child_and_parent_specify_workflow-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-child_and_parent_specify_workflow-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-child_and_parent_specify_workflow-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-child_and_parent_specify_workflow-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--enable-stacks"]}
+{"name": "matrix-child_and_parent_specify_workflow-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/child_and_parent_specify_workflow", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-cli_exclude-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude"]}
 {"name": "matrix-cli_exclude-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--autoplan", "--create-project-name"]}
 {"name": "matrix-cli_exclude-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -113,6 +124,8 @@
 {"name": "matrix-cli_exclude-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-cli_exclude-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-cli_exclude-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-cli_exclude-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--enable-stacks"]}
+{"name": "matrix-cli_exclude-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/cli_exclude", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-different_workflow_names-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--autoplan", "--create-project-name"]}
 {"name": "matrix-different_workflow_names-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-different_workflow_names-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--cascade-dependencies=false"]}
@@ -122,6 +135,8 @@
 {"name": "matrix-different_workflow_names-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-different_workflow_names-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-different_workflow_names-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-different_workflow_names-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--enable-stacks"]}
+{"name": "matrix-different_workflow_names-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/different_workflow_names", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-empty-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty"]}
 {"name": "matrix-empty-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--autoplan", "--create-project-name"]}
 {"name": "matrix-empty-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -132,6 +147,8 @@
 {"name": "matrix-empty-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-empty-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-empty-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-empty-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--enable-stacks"]}
+{"name": "matrix-empty-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/empty", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-extra_arguments-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--autoplan", "--create-project-name"]}
 {"name": "matrix-extra_arguments-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-extra_arguments-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--cascade-dependencies=false"]}
@@ -141,6 +158,8 @@
 {"name": "matrix-extra_arguments-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-extra_arguments-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-extra_arguments-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-extra_arguments-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--enable-stacks"]}
+{"name": "matrix-extra_arguments-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_arguments", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-extra_dependency-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--autoplan", "--create-project-name"]}
 {"name": "matrix-extra_dependency-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-extra_dependency-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--cascade-dependencies=false"]}
@@ -150,6 +169,8 @@
 {"name": "matrix-extra_dependency-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-extra_dependency-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-extra_dependency-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-extra_dependency-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--enable-stacks"]}
+{"name": "matrix-extra_dependency-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/extra_dependency", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-hcl_json-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json"]}
 {"name": "matrix-hcl_json-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--autoplan", "--create-project-name"]}
 {"name": "matrix-hcl_json-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -160,6 +181,8 @@
 {"name": "matrix-hcl_json-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-hcl_json-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-hcl_json-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-hcl_json-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--enable-stacks"]}
+{"name": "matrix-hcl_json-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/hcl_json", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-invalid_parent_module-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--autoplan", "--create-project-name"]}
 {"name": "matrix-invalid_parent_module-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-invalid_parent_module-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--cascade-dependencies=false"]}
@@ -169,6 +192,8 @@
 {"name": "matrix-invalid_parent_module-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-invalid_parent_module-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-invalid_parent_module-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-invalid_parent_module-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--enable-stacks"]}
+{"name": "matrix-invalid_parent_module-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/invalid_parent_module", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-local_terraform_abs_module_source-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--autoplan", "--create-project-name"]}
 {"name": "matrix-local_terraform_abs_module_source-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-local_terraform_abs_module_source-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--cascade-dependencies=false"]}
@@ -178,6 +203,8 @@
 {"name": "matrix-local_terraform_abs_module_source-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-local_terraform_abs_module_source-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-local_terraform_abs_module_source-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-local_terraform_abs_module_source-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--enable-stacks"]}
+{"name": "matrix-local_terraform_abs_module_source-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_abs_module_source", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-local_terraform_module_source-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--autoplan", "--create-project-name"]}
 {"name": "matrix-local_terraform_module_source-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-local_terraform_module_source-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--cascade-dependencies=false"]}
@@ -187,6 +214,8 @@
 {"name": "matrix-local_terraform_module_source-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-local_terraform_module_source-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-local_terraform_module_source-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-local_terraform_module_source-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--enable-stacks"]}
+{"name": "matrix-local_terraform_module_source-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_terraform_module_source", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-local_tf_module_source-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--autoplan", "--create-project-name"]}
 {"name": "matrix-local_tf_module_source-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-local_tf_module_source-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--cascade-dependencies=false"]}
@@ -196,6 +225,8 @@
 {"name": "matrix-local_tf_module_source-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-local_tf_module_source-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-local_tf_module_source-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-local_tf_module_source-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--enable-stacks"]}
+{"name": "matrix-local_tf_module_source-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/local_tf_module_source", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-multi_accounts_vpc_route53_tgw-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw"]}
 {"name": "matrix-multi_accounts_vpc_route53_tgw-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--autoplan", "--create-project-name"]}
 {"name": "matrix-multi_accounts_vpc_route53_tgw-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -206,6 +237,8 @@
 {"name": "matrix-multi_accounts_vpc_route53_tgw-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-multi_accounts_vpc_route53_tgw-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-multi_accounts_vpc_route53_tgw-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-multi_accounts_vpc_route53_tgw-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--enable-stacks"]}
+{"name": "matrix-multi_accounts_vpc_route53_tgw-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-multiple_includes-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes"]}
 {"name": "matrix-multiple_includes-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--autoplan", "--create-project-name"]}
 {"name": "matrix-multiple_includes-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -216,6 +249,8 @@
 {"name": "matrix-multiple_includes-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-multiple_includes-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-multiple_includes-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-multiple_includes-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--enable-stacks"]}
+{"name": "matrix-multiple_includes-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multiple_includes", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-no_modules-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules"]}
 {"name": "matrix-no_modules-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--autoplan", "--create-project-name"]}
 {"name": "matrix-no_modules-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -226,6 +261,8 @@
 {"name": "matrix-no_modules-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-no_modules-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-no_modules-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-no_modules-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--enable-stacks"]}
+{"name": "matrix-no_modules-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_modules", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-no_terraform_blocks-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks"]}
 {"name": "matrix-no_terraform_blocks-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--autoplan", "--create-project-name"]}
 {"name": "matrix-no_terraform_blocks-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -236,6 +273,8 @@
 {"name": "matrix-no_terraform_blocks-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-no_terraform_blocks-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-no_terraform_blocks-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-no_terraform_blocks-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--enable-stacks"]}
+{"name": "matrix-no_terraform_blocks-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/no_terraform_blocks", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-opentofu_provider_syntax-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--autoplan", "--create-project-name"]}
 {"name": "matrix-opentofu_provider_syntax-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-opentofu_provider_syntax-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--cascade-dependencies=false"]}
@@ -245,6 +284,8 @@
 {"name": "matrix-opentofu_provider_syntax-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-opentofu_provider_syntax-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-opentofu_provider_syntax-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-opentofu_provider_syntax-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--enable-stacks"]}
+{"name": "matrix-opentofu_provider_syntax-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/opentofu_provider_syntax", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-parent_with_extra_deps-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--autoplan", "--create-project-name"]}
 {"name": "matrix-parent_with_extra_deps-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-parent_with_extra_deps-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--cascade-dependencies=false"]}
@@ -254,6 +295,8 @@
 {"name": "matrix-parent_with_extra_deps-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-parent_with_extra_deps-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-parent_with_extra_deps-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-parent_with_extra_deps-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--enable-stacks"]}
+{"name": "matrix-parent_with_extra_deps-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_extra_deps", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-parent_with_workflow_local-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--autoplan", "--create-project-name"]}
 {"name": "matrix-parent_with_workflow_local-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-parent_with_workflow_local-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--cascade-dependencies=false"]}
@@ -263,6 +306,8 @@
 {"name": "matrix-parent_with_workflow_local-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-parent_with_workflow_local-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-parent_with_workflow_local-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-parent_with_workflow_local-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--enable-stacks"]}
+{"name": "matrix-parent_with_workflow_local-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/parent_with_workflow_local", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-project_hcl_with_atlantis_locals-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals"]}
 {"name": "matrix-project_hcl_with_atlantis_locals-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--autoplan", "--create-project-name"]}
 {"name": "matrix-project_hcl_with_atlantis_locals-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -273,6 +318,8 @@
 {"name": "matrix-project_hcl_with_atlantis_locals-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-project_hcl_with_atlantis_locals-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-project_hcl_with_atlantis_locals-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-project_hcl_with_atlantis_locals-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--enable-stacks"]}
+{"name": "matrix-project_hcl_with_atlantis_locals-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_atlantis_locals", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-project_hcl_with_project_marker-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker"]}
 {"name": "matrix-project_hcl_with_project_marker-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--autoplan", "--create-project-name"]}
 {"name": "matrix-project_hcl_with_project_marker-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -283,15 +330,8 @@
 {"name": "matrix-project_hcl_with_project_marker-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-project_hcl_with_project_marker-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-project_hcl_with_project_marker-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
-{"name": "matrix-remote_module_source_bitbucket-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--autoplan", "--create-project-name"]}
-{"name": "matrix-remote_module_source_bitbucket-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
-{"name": "matrix-remote_module_source_bitbucket-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--cascade-dependencies=false"]}
-{"name": "matrix-remote_module_source_bitbucket-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--ignore-dependency-blocks"]}
-{"name": "matrix-remote_module_source_bitbucket-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--execution-order-groups", "--depends-on", "--create-project-name"]}
-{"name": "matrix-remote_module_source_bitbucket-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
-{"name": "matrix-remote_module_source_bitbucket-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--project-hcl-files", "env.hcl"]}
-{"name": "matrix-remote_module_source_bitbucket-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
-{"name": "matrix-remote_module_source_bitbucket-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_bitbucket", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-project_hcl_with_project_marker-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--enable-stacks"]}
+{"name": "matrix-project_hcl_with_project_marker-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/project_hcl_with_project_marker", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_gcs-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_gcs-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_gcs-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--cascade-dependencies=false"]}
@@ -301,6 +341,8 @@
 {"name": "matrix-remote_module_source_gcs-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_gcs-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_gcs-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_gcs-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_gcs-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_gcs", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_git_https-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_git_https-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_git_https-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--cascade-dependencies=false"]}
@@ -310,6 +352,8 @@
 {"name": "matrix-remote_module_source_git_https-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_git_https-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_git_https-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_git_https-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_git_https-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_https", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_git_scp_like-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_git_scp_like-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_git_scp_like-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--cascade-dependencies=false"]}
@@ -319,6 +363,8 @@
 {"name": "matrix-remote_module_source_git_scp_like-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_git_scp_like-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_git_scp_like-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_git_scp_like-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_git_scp_like-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_scp_like", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_git_ssh-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_git_ssh-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_git_ssh-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--cascade-dependencies=false"]}
@@ -328,6 +374,8 @@
 {"name": "matrix-remote_module_source_git_ssh-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_git_ssh-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_git_ssh-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_git_ssh-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_git_ssh-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_git_ssh", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_github_https-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_github_https-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_github_https-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--cascade-dependencies=false"]}
@@ -337,6 +385,8 @@
 {"name": "matrix-remote_module_source_github_https-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_github_https-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_github_https-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_github_https-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_github_https-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_https", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_github_ssh-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_github_ssh-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_github_ssh-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--cascade-dependencies=false"]}
@@ -346,6 +396,8 @@
 {"name": "matrix-remote_module_source_github_ssh-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_github_ssh-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_github_ssh-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_github_ssh-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_github_ssh-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_github_ssh", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_http-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_http-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_http-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--cascade-dependencies=false"]}
@@ -355,6 +407,8 @@
 {"name": "matrix-remote_module_source_http-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_http-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_http-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_http-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_http-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_http", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_https-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_https-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_https-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--cascade-dependencies=false"]}
@@ -364,6 +418,8 @@
 {"name": "matrix-remote_module_source_https-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_https-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_https-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_https-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_https-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_https", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_mercurial-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_mercurial-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_mercurial-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--cascade-dependencies=false"]}
@@ -373,6 +429,8 @@
 {"name": "matrix-remote_module_source_mercurial-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_mercurial-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_mercurial-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_mercurial-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_mercurial-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_mercurial", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_s3-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_s3-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_s3-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--cascade-dependencies=false"]}
@@ -382,6 +440,8 @@
 {"name": "matrix-remote_module_source_s3-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_s3-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_s3-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_s3-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_s3-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_s3", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-remote_module_source_terraform_registry-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--autoplan", "--create-project-name"]}
 {"name": "matrix-remote_module_source_terraform_registry-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-remote_module_source_terraform_registry-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--cascade-dependencies=false"]}
@@ -391,6 +451,8 @@
 {"name": "matrix-remote_module_source_terraform_registry-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-remote_module_source_terraform_registry-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-remote_module_source_terraform_registry-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-remote_module_source_terraform_registry-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--enable-stacks"]}
+{"name": "matrix-remote_module_source_terraform_registry-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/remote_module_source_terraform_registry", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-skip-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--autoplan", "--create-project-name"]}
 {"name": "matrix-skip-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-skip-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--cascade-dependencies=false"]}
@@ -400,6 +462,8 @@
 {"name": "matrix-skip-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-skip-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-skip-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-skip-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--enable-stacks"]}
+{"name": "matrix-skip-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/skip", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-stacks_basic-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--autoplan", "--create-project-name"]}
 {"name": "matrix-stacks_basic-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-stacks_basic-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--cascade-dependencies=false"]}
@@ -409,6 +473,8 @@
 {"name": "matrix-stacks_basic-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-stacks_basic-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-stacks_basic-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-stacks_basic-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--enable-stacks"]}
+{"name": "matrix-stacks_basic-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_basic", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-stacks_hcl_example-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--autoplan", "--create-project-name"]}
 {"name": "matrix-stacks_hcl_example-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-stacks_hcl_example-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--cascade-dependencies=false"]}
@@ -418,6 +484,7 @@
 {"name": "matrix-stacks_hcl_example-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-stacks_hcl_example-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-stacks_hcl_example-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-stacks_hcl_example-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-stacks_local_units-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--autoplan", "--create-project-name"]}
 {"name": "matrix-stacks_local_units-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-stacks_local_units-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--cascade-dependencies=false"]}
@@ -427,6 +494,7 @@
 {"name": "matrix-stacks_local_units-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-stacks_local_units-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-stacks_local_units-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-stacks_local_units-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_local_units", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-stacks_nested-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--autoplan", "--create-project-name"]}
 {"name": "matrix-stacks_nested-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-stacks_nested-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--cascade-dependencies=false"]}
@@ -436,6 +504,8 @@
 {"name": "matrix-stacks_nested-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-stacks_nested-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-stacks_nested-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-stacks_nested-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--enable-stacks"]}
+{"name": "matrix-stacks_nested-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_nested", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-stacks_with_patterns-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns"]}
 {"name": "matrix-stacks_with_patterns-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--autoplan", "--create-project-name"]}
 {"name": "matrix-stacks_with_patterns-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -446,6 +516,8 @@
 {"name": "matrix-stacks_with_patterns-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-stacks_with_patterns-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-stacks_with_patterns-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-stacks_with_patterns-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--enable-stacks"]}
+{"name": "matrix-stacks_with_patterns-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_with_patterns", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-terraform_version-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version"]}
 {"name": "matrix-terraform_version-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--autoplan", "--create-project-name"]}
 {"name": "matrix-terraform_version-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -456,6 +528,8 @@
 {"name": "matrix-terraform_version-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-terraform_version-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-terraform_version-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-terraform_version-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--enable-stacks"]}
+{"name": "matrix-terraform_version-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terraform_version", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-terragrunt-infrastructure-live-example-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--autoplan", "--create-project-name"]}
 {"name": "matrix-terragrunt-infrastructure-live-example-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-terragrunt-infrastructure-live-example-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--cascade-dependencies=false"]}
@@ -465,6 +539,8 @@
 {"name": "matrix-terragrunt-infrastructure-live-example-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-terragrunt-infrastructure-live-example-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-terragrunt-infrastructure-live-example-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-terragrunt-infrastructure-live-example-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--enable-stacks"]}
+{"name": "matrix-terragrunt-infrastructure-live-example-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt-infrastructure-live-example", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-terragrunt_dependency-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--autoplan", "--create-project-name"]}
 {"name": "matrix-terragrunt_dependency-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-terragrunt_dependency-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--cascade-dependencies=false"]}
@@ -473,6 +549,8 @@
 {"name": "matrix-terragrunt_dependency-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-terragrunt_dependency-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-terragrunt_dependency-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-terragrunt_dependency-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--enable-stacks"]}
+{"name": "matrix-terragrunt_dependency-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/terragrunt_dependency", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-values_sidecar-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar"]}
 {"name": "matrix-values_sidecar-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--autoplan", "--create-project-name"]}
 {"name": "matrix-values_sidecar-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
@@ -483,6 +561,8 @@
 {"name": "matrix-values_sidecar-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-values_sidecar-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-values_sidecar-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-values_sidecar-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--enable-stacks"]}
+{"name": "matrix-values_sidecar-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/values_sidecar", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-with_original_dir-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--autoplan", "--create-project-name"]}
 {"name": "matrix-with_original_dir-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--cascade-dependencies=false"]}
 {"name": "matrix-with_original_dir-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--ignore-dependency-blocks"]}
@@ -491,6 +571,8 @@
 {"name": "matrix-with_original_dir-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-with_original_dir-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-with_original_dir-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-with_original_dir-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--enable-stacks"]}
+{"name": "matrix-with_original_dir-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_original_dir", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "matrix-with_parent-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--autoplan", "--create-project-name"]}
 {"name": "matrix-with_parent-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
 {"name": "matrix-with_parent-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--cascade-dependencies=false"]}
@@ -500,7 +582,189 @@
 {"name": "matrix-with_parent-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--project-hcl-files", "env.hcl"]}
 {"name": "matrix-with_parent-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
 {"name": "matrix-with_parent-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "matrix-with_parent-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--enable-stacks"]}
+{"name": "matrix-with_parent-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/with_parent", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "errors-extra_dependency_error", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_errors/extra_dependency_error"]}
+{"name": "issues-ancestor_dependency-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency"]}
+{"name": "issues-ancestor_dependency-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--autoplan", "--create-project-name"]}
+{"name": "issues-ancestor_dependency-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-ancestor_dependency-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--cascade-dependencies=false"]}
+{"name": "issues-ancestor_dependency-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--ignore-dependency-blocks"]}
+{"name": "issues-ancestor_dependency-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-ancestor_dependency-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-ancestor_dependency-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-ancestor_dependency-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-ancestor_dependency-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-ancestor_dependency-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--enable-stacks"]}
+{"name": "issues-ancestor_dependency-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-ancestor_dependency_excluded-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded"]}
+{"name": "issues-ancestor_dependency_excluded-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--autoplan", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_excluded-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-ancestor_dependency_excluded-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--cascade-dependencies=false"]}
+{"name": "issues-ancestor_dependency_excluded-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--ignore-dependency-blocks"]}
+{"name": "issues-ancestor_dependency_excluded-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_excluded-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-ancestor_dependency_excluded-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-ancestor_dependency_excluded-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-ancestor_dependency_excluded-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-ancestor_dependency_excluded-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--enable-stacks"]}
+{"name": "issues-ancestor_dependency_excluded-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_excluded", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-ancestor_dependency_no_source-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source"]}
+{"name": "issues-ancestor_dependency_no_source-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--autoplan", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_no_source-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-ancestor_dependency_no_source-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--cascade-dependencies=false"]}
+{"name": "issues-ancestor_dependency_no_source-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--ignore-dependency-blocks"]}
+{"name": "issues-ancestor_dependency_no_source-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_no_source-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-ancestor_dependency_no_source-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-ancestor_dependency_no_source-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-ancestor_dependency_no_source-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-ancestor_dependency_no_source-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--enable-stacks"]}
+{"name": "issues-ancestor_dependency_no_source-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_no_source", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-ancestor_dependency_reading-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading"]}
+{"name": "issues-ancestor_dependency_reading-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--autoplan", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_reading-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-ancestor_dependency_reading-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--cascade-dependencies=false"]}
+{"name": "issues-ancestor_dependency_reading-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--ignore-dependency-blocks"]}
+{"name": "issues-ancestor_dependency_reading-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-ancestor_dependency_reading-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-ancestor_dependency_reading-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-ancestor_dependency_reading-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-ancestor_dependency_reading-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-ancestor_dependency_reading-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--enable-stacks"]}
+{"name": "issues-ancestor_dependency_reading-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/ancestor_dependency_reading", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-cascade_includes-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes"]}
+{"name": "issues-cascade_includes-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--autoplan", "--create-project-name"]}
+{"name": "issues-cascade_includes-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-cascade_includes-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--cascade-dependencies=false"]}
+{"name": "issues-cascade_includes-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--ignore-dependency-blocks"]}
+{"name": "issues-cascade_includes-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-cascade_includes-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-cascade_includes-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-cascade_includes-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-cascade_includes-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-cascade_includes-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--enable-stacks"]}
+{"name": "issues-cascade_includes-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/cascade_includes", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-depends_on_duplicate-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate"]}
+{"name": "issues-depends_on_duplicate-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--autoplan", "--create-project-name"]}
+{"name": "issues-depends_on_duplicate-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-depends_on_duplicate-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--cascade-dependencies=false"]}
+{"name": "issues-depends_on_duplicate-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--ignore-dependency-blocks"]}
+{"name": "issues-depends_on_duplicate-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-depends_on_duplicate-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-depends_on_duplicate-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-depends_on_duplicate-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-depends_on_duplicate-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-depends_on_duplicate-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--enable-stacks"]}
+{"name": "issues-depends_on_duplicate-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/depends_on_duplicate", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-duplicate_dependency_labels-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels"]}
+{"name": "issues-duplicate_dependency_labels-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--autoplan", "--create-project-name"]}
+{"name": "issues-duplicate_dependency_labels-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-duplicate_dependency_labels-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--cascade-dependencies=false"]}
+{"name": "issues-duplicate_dependency_labels-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--ignore-dependency-blocks"]}
+{"name": "issues-duplicate_dependency_labels-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-duplicate_dependency_labels-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-duplicate_dependency_labels-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-duplicate_dependency_labels-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-duplicate_dependency_labels-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-duplicate_dependency_labels-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--enable-stacks"]}
+{"name": "issues-duplicate_dependency_labels-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-mock_outputs-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs"]}
+{"name": "issues-mock_outputs-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--autoplan", "--create-project-name"]}
+{"name": "issues-mock_outputs-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-mock_outputs-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--cascade-dependencies=false"]}
+{"name": "issues-mock_outputs-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--ignore-dependency-blocks"]}
+{"name": "issues-mock_outputs-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-mock_outputs-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-mock_outputs-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-mock_outputs-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-mock_outputs-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-mock_outputs-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--enable-stacks"]}
+{"name": "issues-mock_outputs-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/mock_outputs", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-project_hcl_outside-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside"]}
+{"name": "issues-project_hcl_outside-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--autoplan", "--create-project-name"]}
+{"name": "issues-project_hcl_outside-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-project_hcl_outside-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--cascade-dependencies=false"]}
+{"name": "issues-project_hcl_outside-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--ignore-dependency-blocks"]}
+{"name": "issues-project_hcl_outside-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-project_hcl_outside-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-project_hcl_outside-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-project_hcl_outside-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-project_hcl_outside-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-project_hcl_outside-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--enable-stacks"]}
+{"name": "issues-project_hcl_outside-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/project_hcl_outside", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-stack_catalog_units-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units"]}
+{"name": "issues-stack_catalog_units-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--autoplan", "--create-project-name"]}
+{"name": "issues-stack_catalog_units-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-stack_catalog_units-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--cascade-dependencies=false"]}
+{"name": "issues-stack_catalog_units-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--ignore-dependency-blocks"]}
+{"name": "issues-stack_catalog_units-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-stack_catalog_units-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-stack_catalog_units-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-stack_catalog_units-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-stack_catalog_units-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-stack_catalog_units-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--enable-stacks"]}
+{"name": "issues-stack_catalog_units-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_catalog_units", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-stack_generated_units-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units"]}
+{"name": "issues-stack_generated_units-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--autoplan", "--create-project-name"]}
+{"name": "issues-stack_generated_units-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-stack_generated_units-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--cascade-dependencies=false"]}
+{"name": "issues-stack_generated_units-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--ignore-dependency-blocks"]}
+{"name": "issues-stack_generated_units-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-stack_generated_units-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-stack_generated_units-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-stack_generated_units-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-stack_generated_units-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-stack_generated_units-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--enable-stacks"]}
+{"name": "issues-stack_generated_units-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_generated_units", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-stack_nested_classic-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic"]}
+{"name": "issues-stack_nested_classic-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--autoplan", "--create-project-name"]}
+{"name": "issues-stack_nested_classic-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-stack_nested_classic-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--cascade-dependencies=false"]}
+{"name": "issues-stack_nested_classic-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--ignore-dependency-blocks"]}
+{"name": "issues-stack_nested_classic-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-stack_nested_classic-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-stack_nested_classic-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-stack_nested_classic-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-stack_nested_classic-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-stack_nested_classic-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--enable-stacks"]}
+{"name": "issues-stack_nested_classic-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/stack_nested_classic", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-terraform_distribution-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution"]}
+{"name": "issues-terraform_distribution-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--autoplan", "--create-project-name"]}
+{"name": "issues-terraform_distribution-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-terraform_distribution-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--cascade-dependencies=false"]}
+{"name": "issues-terraform_distribution-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--ignore-dependency-blocks"]}
+{"name": "issues-terraform_distribution-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-terraform_distribution-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-terraform_distribution-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-terraform_distribution-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-terraform_distribution-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-terraform_distribution-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--enable-stacks"]}
+{"name": "issues-terraform_distribution-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_distribution", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-terraform_version_file-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file"]}
+{"name": "issues-terraform_version_file-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--autoplan", "--create-project-name"]}
+{"name": "issues-terraform_version_file-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-terraform_version_file-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--cascade-dependencies=false"]}
+{"name": "issues-terraform_version_file-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--ignore-dependency-blocks"]}
+{"name": "issues-terraform_version_file-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-terraform_version_file-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-terraform_version_file-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-terraform_version_file-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-terraform_version_file-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-terraform_version_file-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--enable-stacks"]}
+{"name": "issues-terraform_version_file-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
+{"name": "issues-terragrunt_cache_polution-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution"]}
+{"name": "issues-terragrunt_cache_polution-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--autoplan", "--create-project-name"]}
+{"name": "issues-terragrunt_cache_polution-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--ignore-parent-terragrunt=false", "--create-workspace", "--num-executors", "1"]}
+{"name": "issues-terragrunt_cache_polution-3", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--cascade-dependencies=false"]}
+{"name": "issues-terragrunt_cache_polution-4", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--ignore-dependency-blocks"]}
+{"name": "issues-terragrunt_cache_polution-5", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--execution-order-groups", "--depends-on", "--create-project-name"]}
+{"name": "issues-terragrunt_cache_polution-6", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--apply-requirements", "approved,mergeable", "--workflow", "wf", "--terraform-version", "1.2.3", "--parallel=false", "--automerge"]}
+{"name": "issues-terragrunt_cache_polution-7", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--project-hcl-files", "env.hcl"]}
+{"name": "issues-terragrunt_cache_polution-8", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"]}
+{"name": "issues-terragrunt_cache_polution-9", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"]}
+{"name": "issues-terragrunt_cache_polution-10", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--enable-stacks"]}
+{"name": "issues-terragrunt_cache_polution-11", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terragrunt_cache_polution", "--enable-stacks", "--execution-order-groups", "--depends-on", "--create-project-name", "--autoplan"]}
 {"name": "old-0", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module"], "files": {"atlantis.yaml": "automerge: false\nparallel_apply: true\nparallel_plan: true\nprojects:\n- autoplan:\n    enabled: false\n    when_modified:\n    - '*.hcl'\n  dir: someDir\n  workflow: w\nversion: 3\nworkflows:\n  terragrunt:\n    plan:\n      steps:\n      - run: terragrunt plan -no-color -out $PLANFILE\n      - env:\n          name: X\n          value: 'true'\n    apply:\n      steps:\n      - run: \"echo: hi # there\"\n  other: {}\n  count: 3\n"}}
 {"name": "old-1", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--preserve-projects"], "files": {"atlantis.yaml": "automerge: false\nparallel_apply: true\nparallel_plan: true\nprojects:\n- autoplan:\n    enabled: false\n    when_modified:\n    - '*.hcl'\n  dir: someDir\n  workflow: w\nversion: 3\nworkflows:\n  terragrunt:\n    plan:\n      steps:\n      - run: terragrunt plan -no-color -out $PLANFILE\n      - env:\n          name: X\n          value: 'true'\n    apply:\n      steps:\n      - run: \"echo: hi # there\"\n  other: {}\n  count: 3\n"}}
 {"name": "old-2", "args": ["generate", "--output", "atlantis.yaml", "--root", "test_examples/basic_module", "--preserve-workflows=false"], "files": {"atlantis.yaml": "automerge: false\nparallel_apply: true\nparallel_plan: true\nprojects:\n- autoplan:\n    enabled: false\n    when_modified:\n    - '*.hcl'\n  dir: someDir\n  workflow: w\nversion: 3\nworkflows:\n  terragrunt:\n    plan:\n      steps:\n      - run: terragrunt plan -no-color -out $PLANFILE\n      - env:\n          name: X\n          value: 'true'\n    apply:\n      steps:\n      - run: \"echo: hi # there\"\n  other: {}\n  count: 3\n"}}

@@ -5,8 +5,8 @@ evaluate or that runs a command is handled.
 
     scripts/check-flags.py <upstream checkout> <original binary> <port binary>
 
-The original runs with its library engine, which is the one this port
-reproduces.
+Both run with their library engine. scripts/difftest.py with ENGINE=cli
+covers the cli engine.
 """
 import os
 import subprocess
@@ -132,7 +132,8 @@ def run(binary, args, extra_env=None, cwd=CMD, old=None):
     if old is not None:
         write(out, old)
     env = dict(os.environ, TERRAGRUNT_ATLANTIS_CONFIG_QUIET="1", **(extra_env or {}))
-    extra = ["--engine", "library"] if binary == GO else []
+    # Without it both would pick the cli engine where terragrunt is installed.
+    extra = [] if "--engine" in args else ["--engine", "library"]
     proc = subprocess.run([binary, "generate", "--output", out] + args + extra,
                           cwd=cwd, capture_output=True, text=True, env=env, timeout=300)
     content = open(out).read() if os.path.exists(out) else None

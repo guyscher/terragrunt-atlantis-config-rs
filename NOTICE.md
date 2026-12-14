@@ -22,3 +22,13 @@ The semantics of terragrunt configuration that this port reimplements
 (include merging, locals evaluation, the built-in functions) follow
 [gruntwork-io/terragrunt](https://github.com/gruntwork-io/terragrunt)
 (MIT License). No terragrunt source code is included.
+
+`src/hclsyntax.rs` decides what HashiCorp's HCL parser
+([hashicorp/hcl](https://github.com/hashicorp/hcl), MPL-2.0) makes of a
+file. It is written for this project and checked against that parser's
+behaviour; no HCL source code is included.
+
+The tables in `src/hclident.rs` are derived from the Unicode Character
+Database, version 9.0 (`DerivedCoreProperties.txt`), Copyright © 2016
+Unicode, Inc., used under the
+[Unicode License](https://www.unicode.org/license.txt).

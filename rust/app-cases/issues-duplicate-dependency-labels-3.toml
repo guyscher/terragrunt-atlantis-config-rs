@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/duplicate_dependency_labels", "--cascade-dependencies=false"]
+status.code = 0
+fs.sandbox = true

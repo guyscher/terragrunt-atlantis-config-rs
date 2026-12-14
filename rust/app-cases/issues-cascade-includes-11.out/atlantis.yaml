@@ -1,0 +1,37 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: shared
+  execution_order_group: 0
+  name: shared
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../shared/terragrunt.hcl
+  depends_on:
+  - shared
+  dir: parent
+  execution_order_group: 1
+  name: parent
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../parent/terragrunt.hcl
+    - ../shared/terragrunt.hcl
+  depends_on:
+  - parent
+  - shared
+  dir: child
+  execution_order_group: 2
+  name: child
+version: 3

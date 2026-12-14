@@ -1,0 +1,16 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../terragrunt.hcl
+    - ../someRandomDir/terragrunt.hcl
+  dir: json_expanded
+  execution_order_group: 0
+  name: json_expanded
+  workflow: terragruntjson
+version: 3
