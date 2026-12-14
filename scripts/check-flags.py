@@ -31,6 +31,20 @@ SAME_OUTPUT = [
     ("exclude a path relative to the current directory",
      ["--exclude", "./" + os.path.join(CHAINED, "dependency"), "--root", CHAINED]),
     ("exclude several", ["--exclude", "prod,non-prod/us-east-1/stage", "--root", LIVE]),
+    ("terraform distribution flag",
+     ["--terraform-distribution", "tofu", "--root", LIVE]),
+    ("terraform distribution local",
+     ["--root", os.path.join("..", "test_examples_issues", "terraform_distribution")]),
+    ("terraform distribution local over flag",
+     ["--terraform-distribution", "terraform",
+      "--root", os.path.join("..", "test_examples_issues", "terraform_distribution")]),
+    (".terraform-version file",
+     ["--root", os.path.join("..", "test_examples_issues", "terraform_version_file")]),
+    (".terraform-version file with a flag default",
+     ["--terraform-version", "0.9.9",
+      "--root", os.path.join("..", "test_examples_issues", "terraform_version_file")]),
+    ("delete source branch on merge", ["--delete-source-branch-on-merge", "--root", CHAINED]),
+    ("engine library named explicitly", ["--engine", "library", "--root", CHAINED]),
     ("exclude with ordering",
      ["--exclude", "dependency", "--root", CHAINED, "--execution-order-groups",
       "--depends-on", "--create-project-name"]),
@@ -79,6 +93,33 @@ def main():
         go, rs = run(GO, args), run(RS, args)
         same = (go[0] == 0) == (rs[0] == 0) and go[1] == rs[1]
         check(name, same, f"original exit={go[0]} port exit={rs[0]}")
+
+    # --filter-git: only projects whose watched files changed since a ref.
+    repo = scratch_repo({"a": GOOD, "b": GOOD, "c/deep": GOOD})
+    git = lambda *args: subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=repo, check=True, capture_output=True)
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    git("tag", "base")
+    write(os.path.join(repo, "b", "extra.tf"), "# changed\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "change b")
+    write(os.path.join(repo, "c", "deep", "terragrunt.hcl"), GOOD + "# edited, not committed\n")
+    for label, args in [
+        ("committed and uncommitted changes", ["--filter-git", "base"]),
+        ("with project names", ["--filter-git", "base", "--create-project-name"]),
+        ("nothing changed since HEAD~0 except the worktree", ["--filter-git", "HEAD"]),
+    ]:
+        go = run(GO, ["--root", repo] + args, cwd=repo)
+        rs = run(RS, ["--root", repo] + args, cwd=repo)
+        check(f"filter-git: {label}",
+              go[0] == 0 and rs[0] == 0 and go[1] == rs[1],
+              f"original exit={go[0]} port exit={rs[0]}\n{go[1]}\n---\n{rs[1]}")
+    go = run(GO, ["--root", repo, "--filter-git", "no-such-ref"], cwd=repo)
+    rs = run(RS, ["--root", repo, "--filter-git", "no-such-ref"], cwd=repo)
+    check("filter-git: an unknown ref is an error", go[0] != 0 and rs[0] != 0,
+          f"original exit={go[0]} port exit={rs[0]}")
 
     # One config that cannot be evaluated is skipped; the rest are kept.
     repo = scratch_repo({"good": GOOD, "broken": BROKEN})

@@ -25,6 +25,9 @@ pub struct Opts {
     pub create_workspace: bool,
     pub create_project_name: bool,
     pub default_terraform_version: String,
+    pub default_terraform_distribution: String,
+    pub git_filter: String,
+    pub delete_source_branch_on_merge: bool,
     pub default_workflow: String,
     pub filter_paths: Vec<String>,
     pub output_path: String,
@@ -54,6 +57,7 @@ pub struct Project {
     /// no list at all.
     pub when_modified: Option<Vec<String>>,
     pub terraform_version: String,
+    pub terraform_distribution: String,
     pub apply_requirements: Option<Vec<String>>,
     pub execution_order_group: Option<i64>,
     pub depends_on: Vec<String>,
@@ -67,6 +71,7 @@ struct ResolvedLocals {
     autoplan: Option<bool>,
     skip: Option<bool>,
     terraform_version: String,
+    terraform_distribution: String,
     marked_project: Option<bool>,
 }
 
@@ -119,6 +124,9 @@ fn resolve_locals(locals: &BTreeMap<String, Value>) -> Res<ResolvedLocals> {
     if let Some(v) = locals.get("atlantis_terraform_version") {
         r.terraform_version = as_string("atlantis_terraform_version", v)?;
     }
+    if let Some(v) = locals.get("atlantis_terraform_distribution") {
+        r.terraform_distribution = as_string("atlantis_terraform_distribution", v)?;
+    }
     if let Some(v) = locals.get("atlantis_autoplan") {
         r.autoplan = Some(as_bool("atlantis_autoplan", v)?);
     }
@@ -163,6 +171,9 @@ fn merge_resolved(mut parent: ResolvedLocals, child: ResolvedLocals) -> Resolved
     if !child.terraform_version.is_empty() {
         parent.terraform_version = child.terraform_version;
     }
+    if !child.terraform_distribution.is_empty() {
+        parent.terraform_distribution = child.terraform_distribution;
+    }
     if child.autoplan.is_some() {
         parent.autoplan = child.autoplan;
     }
@@ -180,6 +191,31 @@ fn merge_resolved(mut parent: ResolvedLocals, child: ResolvedLocals) -> Resolved
 }
 
 impl State {
+    /// The terraform version for a project: its `atlantis_terraform_version`
+    /// local, else the nearest `.terraform-version` file between its
+    /// directory and the repository root, else the `--terraform-version`
+    /// default.
+    fn resolve_terraform_version(&self, local: &str, project_dir: &str) -> String {
+        if !local.is_empty() {
+            return local.to_string();
+        }
+        let root = paths::clean(&self.opts.git_root);
+        let mut dir = paths::abs(project_dir);
+        loop {
+            if let Ok(raw) = std::fs::read_to_string(paths::join2(&dir, ".terraform-version")) {
+                let v = raw.trim();
+                if !v.is_empty() {
+                    return v.to_string();
+                }
+            }
+            if dir == root || !dir.starts_with(&format!("{root}/")) {
+                break;
+            }
+            dir = paths::dir(&dir);
+        }
+        self.opts.default_terraform_version.clone()
+    }
+
     /// `makePathAbsolute`
     fn make_path_absolute(&self, path: &str, parent_path: &str) -> String {
         if path.starts_with(&self.opts.git_root) {
@@ -414,10 +450,12 @@ impl State {
             } else {
                 locals.workflow
             },
-            terraform_version: if locals.terraform_version.is_empty() {
-                o.default_terraform_version.clone()
+            terraform_version: self
+                .resolve_terraform_version(&locals.terraform_version, &paths::dir(source_path)),
+            terraform_distribution: if locals.terraform_distribution.is_empty() {
+                o.default_terraform_distribution.clone()
             } else {
-                locals.terraform_version
+                locals.terraform_distribution
             },
             apply_requirements: locals.apply_requirements.or_else(|| {
                 if o.default_apply_requirements.is_empty() {
@@ -490,10 +528,12 @@ impl State {
             } else {
                 locals.workflow
             },
-            terraform_version: if locals.terraform_version.is_empty() {
-                o.default_terraform_version.clone()
+            terraform_version: self
+                .resolve_terraform_version(&locals.terraform_version, working_dir),
+            terraform_distribution: if locals.terraform_distribution.is_empty() {
+                o.default_terraform_distribution.clone()
             } else {
-                locals.terraform_version
+                locals.terraform_distribution
             },
             apply_requirements: locals.apply_requirements.or_else(|| {
                 if o.default_apply_requirements.is_empty() {
@@ -868,6 +908,10 @@ fn read_old_config(output_path: &str) -> Res<Option<OldConfig>> {
                         "when_modified",
                     )?,
                     terraform_version: y_str(p.get("terraform_version"), "terraform_version")?,
+                    terraform_distribution: y_str(
+                        p.get("terraform_distribution"),
+                        "terraform_distribution",
+                    )?,
                     apply_requirements: y_str_list(
                         p.get("apply_requirements"),
                         "apply_requirements",
@@ -924,6 +968,7 @@ fn project_yaml(p: &Project) -> Y {
     }
     for (key, val) in [
         ("name", &p.name),
+        ("terraform_distribution", &p.terraform_distribution),
         ("terraform_version", &p.terraform_version),
         ("workflow", &p.workflow),
         ("workspace", &p.workspace),
@@ -969,6 +1014,69 @@ fn included_by_earlier(candidates: &[&String]) -> Vec<bool> {
         }
     }
     skipped
+}
+
+/// `--filter-git`: files changed between `git_ref` and HEAD, plus
+/// uncommitted changes, as paths relative to `root`.
+fn git_changed_files(root: &str, git_ref: &str) -> Res<Vec<String>> {
+    let git = |args: &[&str]| -> Option<String> {
+        let out = std::process::Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .stderr(std::process::Stdio::null())
+            .output()
+            .ok()?;
+        out.status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let real = |p: &str| {
+        std::fs::canonicalize(p)
+            .map(|c| c.to_string_lossy().into_owned())
+            .unwrap_or_else(|_| p.to_string())
+    };
+    let repo_root =
+        git(&["rev-parse", "--show-toplevel"]).ok_or_else(|| "git rev-parse failed".to_string())?;
+    let rel_inside = paths::rel(&real(repo_root.trim()), &real(root))?;
+    let committed = format!("{git_ref}...HEAD");
+    let mut files: Vec<String> = Vec::new();
+    let mut failed = false;
+    for args in [
+        ["diff", "--name-only", committed.as_str()],
+        ["diff", "--name-only", git_ref],
+    ] {
+        let Some(out) = git(&args) else {
+            failed = true;
+            continue;
+        };
+        for line in out.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            if let Ok(rel) = paths::rel(&rel_inside, line)
+                && !rel.starts_with("..")
+                && !files.contains(&rel)
+            {
+                files.push(rel);
+            }
+        }
+    }
+    if failed && files.is_empty() {
+        return Err(format!("git diff failed for ref {git_ref:?}"));
+    }
+    Ok(files)
+}
+
+/// Whether any changed file matches one of the project's autoplan patterns.
+fn project_touched_by(project: &Project, changed: &[String]) -> bool {
+    let Some(watched) = &project.when_modified else {
+        return false;
+    };
+    changed.iter().any(|file| {
+        let parts: Vec<&str> = file.split('/').collect();
+        watched.iter().any(|w| {
+            let pattern = paths::clean(&paths::join2(&project.dir, w));
+            let segs: Vec<&str> = pattern.split('/').collect();
+            match_segments(&segs, &parts)
+        })
+    })
 }
 
 fn warn(msg: &str) {
@@ -1175,6 +1283,11 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         ));
     }
 
+    if !o.git_filter.is_empty() {
+        let changed = git_changed_files(&git_root, &o.git_filter)?;
+        projects.retain(|p| project_touched_by(p, &changed));
+    }
+
     if !o.exclude_paths.is_empty() {
         let patterns = normalize_filter_paths(&o.exclude_paths, &git_root);
         projects.retain(|p| !patterns.iter().any(|ex| dir_glob_matches(ex, &p.dir)));
@@ -1249,6 +1362,9 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         ("parallel_apply".into(), Y::Bool(o.parallel)),
         ("parallel_plan".into(), Y::Bool(o.parallel)),
     ];
+    if o.delete_source_branch_on_merge {
+        doc.push(("delete_source_branch_on_merge".into(), Y::Bool(true)));
+    }
     if !projects.is_empty() {
         doc.push((
             "projects".into(),
@@ -1267,7 +1383,9 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         }
     }
     for key in top_level_keys(&old_raw) {
-        if !MANAGED_KEYS.contains(&key.as_str()) {
+        // An explicit flag takes precedence over a preserved key.
+        let overridden = o.delete_source_branch_on_merge && key == "delete_source_branch_on_merge";
+        if !MANAGED_KEYS.contains(&key.as_str()) && !overridden {
             sections.extend(top_level_section(&old_raw, &key));
         }
     }
