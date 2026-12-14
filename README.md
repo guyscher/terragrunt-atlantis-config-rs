@@ -58,6 +58,10 @@ This port parses each file once into a compiled form, evaluates each
 (file, including config) pair once, finds the repository root by walking
 up to `.git`, and does not descend into cache directories.
 
+The binaries use the mimalloc allocator. The Linux binaries are static musl
+builds, and with musl's own allocator fifteen threads ran many times slower
+than one, because every allocation takes the same lock.
+
 ## Commands in configs are not run
 
 The generator runs on a pull request before anyone has reviewed it. A

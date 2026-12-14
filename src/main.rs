@@ -27,6 +27,13 @@ mod yaml;
 
 use clap::{ArgAction, Args, Parser, Subcommand};
 
+/// The work is many small allocations on many threads. The Linux release
+/// binaries are static musl builds, and musl's allocator takes one lock for
+/// all of them: on a 96-core host, fifteen threads ran more than twice as
+/// slowly as one. mimalloc keeps a heap per thread.
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 /// Set this environment variable to leave out the start and end lines.
 const QUIET_ENV: &str = "TERRAGRUNT_ATLANTIS_CONFIG_QUIET";
 

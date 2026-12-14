@@ -45,7 +45,16 @@ jobs:
             echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
             exit 1
           fi
+      # The allocator (mimalloc) is C code, so a musl target needs a musl C
+      # compiler.
+      - name: Install the musl C compiler
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
       - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Check the binary is static
+        if: contains(matrix.target, 'musl')
+        run: |
+          file "target/${{ matrix.target }}/release/terragrunt-atlantis-config" | tee /dev/stderr | grep -q "statically linked"
       - name: Package
         shell: bash
         run: |
