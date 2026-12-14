@@ -170,6 +170,55 @@ pub fn collect_vars(e: &Expr, bound: &mut Vec<String>, out: &mut Vec<VarRef>) {
     }
 }
 
+/// True when `e` can be evaluated without an evaluation context: it calls
+/// no function and reads no variable other than those its own `for`
+/// expressions bind.
+pub fn is_static(e: &Expr) -> bool {
+    let mut vars = Vec::new();
+    collect_vars(e, &mut Vec::new(), &mut vars);
+    vars.is_empty() && !has_call(e)
+}
+
+fn has_call(e: &Expr) -> bool {
+    match e {
+        Expr::Lit(_) | Expr::Var(_) => false,
+        Expr::Call { .. } => true,
+        Expr::Array(items) => items.iter().any(has_call),
+        Expr::Object(items) => items.iter().any(|(k, v)| has_call(k) || has_call(v)),
+        Expr::Template(t) => tpl_has_call(t),
+        Expr::Traversal(base, ops) => {
+            has_call(base)
+                || ops
+                    .iter()
+                    .any(|op| matches!(op, TravOp::Index(ie) if has_call(ie)))
+        }
+        Expr::Cond(c, t, f) => has_call(c) || has_call(t) || has_call(f),
+        Expr::Unary(_, x) => has_call(x),
+        Expr::Binary(l, _, r) => has_call(l) || has_call(r),
+        Expr::For(f) => {
+            has_call(&f.collection)
+                || f.key_expr.as_ref().is_some_and(has_call)
+                || has_call(&f.value_expr)
+                || f.cond.as_ref().is_some_and(has_call)
+        }
+    }
+}
+
+fn tpl_has_call(t: &Tpl) -> bool {
+    t.0.iter().any(|el| match el {
+        TplEl::Lit(_) => false,
+        TplEl::Interp(e) => has_call(e),
+        TplEl::If {
+            cond,
+            then,
+            otherwise,
+        } => has_call(cond) || tpl_has_call(then) || otherwise.as_ref().is_some_and(tpl_has_call),
+        TplEl::For {
+            collection, body, ..
+        } => has_call(collection) || tpl_has_call(body),
+    })
+}
+
 fn collect_tpl_vars(t: &Tpl, bound: &mut Vec<String>, out: &mut Vec<VarRef>) {
     for el in &t.0 {
         match el {

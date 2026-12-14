@@ -2,7 +2,9 @@
 //! Atlantis repo config. A port of `cmd/generate.go`, kept structurally
 //! close to the original so its behaviour (quirks included) carries over.
 
+use crate::gosort;
 use crate::paths;
+use crate::stacks;
 use crate::tfmod;
 use crate::tg::{self, Ctx, engine};
 use crate::value::{Res, Value};
@@ -44,6 +46,10 @@ pub struct Opts {
     pub depends_on: bool,
     pub exclude_paths: Vec<String>,
     pub allow_config_command_execution: bool,
+    pub enable_stacks: bool,
+    pub stack_workflow: String,
+    /// Relative to the repository root unless absolute.
+    pub stack_definition_file: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -80,10 +86,12 @@ type Memo<T> = Arc<OnceLock<Res<T>>>;
 struct State {
     opts: Opts,
     dependencies: DashMap<String, Memo<Option<Arc<Vec<String>>>>>,
-    /// Paths that some config includes. The original marks these as "no
-    /// project, no dependencies" in its dependency cache.
-    included: DashMap<String, ()>,
     locals: DashMap<(String, String), Memo<ResolvedLocals>>,
+    /// For each project directory (relative to the root), the configs its
+    /// `dependency` blocks point at, relative to it. Ordering follows these
+    /// even when `--ignore-dependency-blocks` keeps them out of
+    /// `when_modified`.
+    dep_edges: DashMap<String, Vec<String>>,
 }
 
 static NAME_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[^a-zA-Z0-9_-]+").unwrap());
@@ -94,7 +102,7 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-fn unique(items: Vec<String>) -> Vec<String> {
+pub(crate) fn unique(items: Vec<String>) -> Vec<String> {
     let mut seen = HashSet::new();
     let mut out = Vec::with_capacity(items.len());
     for i in items {
@@ -258,14 +266,11 @@ impl State {
     /// `getDependencies`: every path that should trigger a plan of the
     /// config at `path`. `None` means "this is not a project".
     ///
-    /// `discovered` is true for a config found by walking the repository,
-    /// which is always evaluated (see `included_by_earlier` for the one
-    /// exception, decided before this is called). Cascading from another
-    /// config never descends into an included parent.
-    fn get_dependencies(&self, path: &str, discovered: bool) -> Res<Option<Arc<Vec<String>>>> {
-        if !discovered && self.included.contains_key(path) {
-            return Ok(None);
-        }
+    /// An included config is cascaded into like any other dependency. (The
+    /// original used to mark included paths as "not a project" in the cache
+    /// its goroutines share, which made the result depend on timing; it no
+    /// longer does.)
+    fn get_dependencies(&self, path: &str) -> Res<Option<Arc<Vec<String>>>> {
         let cell = match self.dependencies.get(path) {
             Some(c) => c.clone(),
             None => self
@@ -314,7 +319,6 @@ impl State {
 
         let mut dependencies: Vec<String> = Vec::new();
         for inc in &includes {
-            self.included.insert(inc.path.clone(), ());
             dependencies.push(inc.path.clone());
         }
 
@@ -327,11 +331,14 @@ impl State {
             }
         }
 
-        if let Some(paths_list) = &parsed.dependencies
-            && !o.ignore_dependency_blocks
-        {
-            for p in paths_list {
-                dependencies.push(paths::join2(p, "terragrunt.hcl"));
+        if let Some(paths_list) = &parsed.dependencies {
+            let dep_files: Vec<String> = paths_list
+                .iter()
+                .map(|p| paths::join2(p, "terragrunt.hcl"))
+                .collect();
+            self.record_dep_edges(path, &dep_files);
+            if !o.ignore_dependency_blocks {
+                dependencies.extend(dep_files);
             }
         }
 
@@ -377,7 +384,7 @@ impl State {
             if !o.cascade_dependencies {
                 continue;
             }
-            let Ok(Some(child_deps)) = self.get_dependencies(dep, false) else {
+            let Ok(Some(child_deps)) = self.get_dependencies(dep) else {
                 continue;
             };
             for child in child_deps.iter() {
@@ -399,6 +406,30 @@ impl State {
         Ok(Some(Arc::new(cascaded)))
     }
 
+    /// `recordDepBlockEdges`
+    fn record_dep_edges(&self, config_path: &str, dep_files: &[String]) {
+        if dep_files.is_empty() {
+            return;
+        }
+        let project_dir = paths::dir(config_path);
+        let Ok(key) = paths::rel(&self.opts.git_root, &project_dir) else {
+            return;
+        };
+        let mut edges = self.dep_edges.entry(key).or_default();
+        for dep in dep_files {
+            let abs = if paths::is_abs(dep) {
+                dep.clone()
+            } else {
+                self.make_path_absolute(dep, config_path)
+            };
+            if let Ok(rel) = paths::rel(&project_dir, &abs)
+                && !edges.contains(&rel)
+            {
+                edges.push(rel);
+            }
+        }
+    }
+
     fn project_names(&self, project: &mut Project) {
         let name = NAME_RE.replace_all(&project.dir, "_").into_owned();
         if self.opts.create_project_name {
@@ -412,7 +443,7 @@ impl State {
     /// `createProject`
     fn create_project(&self, source_path: &str) -> Res<Option<Project>> {
         let o = &self.opts;
-        let Some(dependencies) = self.get_dependencies(source_path, true)? else {
+        let Some(dependencies) = self.get_dependencies(source_path)? else {
             return Ok(None);
         };
 
@@ -496,7 +527,7 @@ impl State {
 
         let mut child_dependencies: Vec<String> = Vec::new();
         for source_path in source_paths {
-            let Some(dependencies) = self.get_dependencies(source_path, true)? else {
+            let Some(dependencies) = self.get_dependencies(source_path)? else {
                 return Ok(None);
             };
             let mut relative: Vec<String> = vec![
@@ -648,6 +679,7 @@ fn walk(
     dir: &str,
     module_dir_ok: bool,
     extra_name: &str,
+    skip_stack_dirs: bool,
     root_hcl: &mut Vec<String>,
     configs: &mut Vec<String>,
 ) {
@@ -689,13 +721,14 @@ fn walk(
         }
     }
     for (name, kind) in &names {
-        if *kind != 1 || is_cache_dir(name) {
+        if *kind != 1 || is_cache_dir(name) || (skip_stack_dirs && name == STACK_OUTPUT_DIR) {
             continue;
         }
         walk(
             &paths::join2(dir, name),
             module_dir_ok,
             extra_name,
+            skip_stack_dirs,
             root_hcl,
             configs,
         );
@@ -711,9 +744,17 @@ fn is_cache_dir(name: &str) -> bool {
     name == ".terragrunt-cache" || name == ".terraform"
 }
 
+/// Where `terragrunt stack generate` writes the units of a stack.
+const STACK_OUTPUT_DIR: &str = ".terragrunt-stack";
+
 /// `FindConfigFilesInPath`: `root.hcl` files anywhere under `root_path`,
 /// followed by the terragrunt configs terragrunt itself would discover.
-fn find_config_files(root_path: &str, config_path_base: &str) -> Vec<String> {
+/// With stacks enabled, generated units are left out.
+fn find_config_files(
+    root_path: &str,
+    config_path_base: &str,
+    skip_stack_dirs: bool,
+) -> Vec<String> {
     let mut root_hcl = Vec::new();
     let mut configs = Vec::new();
     let is_dir = std::fs::metadata(root_path)
@@ -724,9 +765,19 @@ fn find_config_files(root_path: &str, config_path_base: &str) -> Vec<String> {
             root_path,
             true,
             config_path_base,
+            skip_stack_dirs,
             &mut root_hcl,
             &mut configs,
         );
+    }
+    if skip_stack_dirs {
+        // The original tests the two lists differently when the search
+        // itself starts in a generated directory.
+        let inside = format!("/{STACK_OUTPUT_DIR}/");
+        if paths::base(root_path) == STACK_OUTPUT_DIR || root_path.contains(&inside) {
+            root_hcl.clear();
+        }
+        configs.retain(|c| !c.contains(&inside));
     }
     root_hcl.extend(configs);
     root_hcl
@@ -744,7 +795,7 @@ fn get_all_terragrunt_files(o: &Opts, path: &str) -> Res<Vec<String>> {
     let extra = paths::base(path);
     let found: Vec<Vec<String>> = working_paths
         .par_iter()
-        .map(|wp| find_config_files(wp, &extra))
+        .map(|wp| find_config_files(wp, &extra, o.enable_stacks))
         .collect();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -980,42 +1031,6 @@ fn project_yaml(p: &Project) -> Y {
     Y::Map(m)
 }
 
-/// For each discovered config, whether a config earlier in the list
-/// includes it.
-///
-/// The original marks every included path as "not a project" in a cache
-/// shared by its goroutines, so whether an included config that is itself
-/// discovered becomes a project depends on timing. Run with one executor it
-/// is repeatable: such a config is skipped exactly when a config processed
-/// before it includes it. This reproduces that rule for any number of
-/// threads. (A config skipped this way does not mark its own includes.)
-fn included_by_earlier(candidates: &[&String]) -> Vec<bool> {
-    let eng = engine();
-    let includes: Vec<Vec<String>> = candidates
-        .par_iter()
-        .map(|path| {
-            let Ok(file) = eng.file(path) else {
-                return vec![];
-            };
-            tg::eval_includes(eng, &file, &Ctx::leaf(path))
-                .map(|incs| incs.into_iter().map(|i| i.path).collect())
-                .unwrap_or_default()
-        })
-        .collect();
-    let mut marked: HashSet<&str> = HashSet::new();
-    let mut skipped = vec![false; candidates.len()];
-    for (i, path) in candidates.iter().enumerate() {
-        if marked.contains(path.as_str()) {
-            skipped[i] = true;
-            continue;
-        }
-        for inc in &includes[i] {
-            marked.insert(inc.as_str());
-        }
-    }
-    skipped
-}
-
 /// `--filter-git`: files changed between `git_ref` and HEAD, plus
 /// uncommitted changes, as paths relative to `root`.
 fn git_changed_files(root: &str, git_ref: &str) -> Res<Vec<String>> {
@@ -1079,7 +1094,7 @@ fn project_touched_by(project: &Project, changed: &[String]) -> bool {
     })
 }
 
-fn warn(msg: &str) {
+pub(crate) fn warn(msg: &str) {
     eprintln!("level=warning msg={:?}", msg);
 }
 
@@ -1200,8 +1215,54 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
     let state = State {
         opts: o.clone(),
         dependencies: DashMap::new(),
-        included: DashMap::new(),
         locals: DashMap::new(),
+        dep_edges: DashMap::new(),
+    };
+
+    // Stacks are found first: they decide which configs get no project of
+    // their own.
+    let mut stack_manager: Option<stacks::Manager> = None;
+    if o.enable_stacks {
+        warn(
+            "deprecated: --enable-stacks will be removed in v1.27 of terragrunt-atlantis-config, together with the library engine. With terragrunt v1.x the CLI engine handles stacks natively (a terragrunt.stack.hcl owns its whole directory subtree); run with --engine=cli and a terragrunt v1+ binary to be ready.",
+        );
+        let definition_file =
+            if o.stack_definition_file.is_empty() || paths::is_abs(&o.stack_definition_file) {
+                o.stack_definition_file.clone()
+            } else {
+                paths::join2(&git_root, &o.stack_definition_file)
+            };
+        let mut manager = stacks::Manager::new(stacks::Settings {
+            git_root: git_root.clone(),
+            definition_file,
+            stack_workflow: o.stack_workflow.clone(),
+            default_workflow: o.default_workflow.clone(),
+            create_project_name: o.create_project_name,
+            create_workspace: o.create_workspace,
+            autoplan: o.autoplan,
+            default_terraform_distribution: o.default_terraform_distribution.clone(),
+            cascade_dependencies: o.cascade_dependencies,
+        });
+        let cascade = |config: &str| state.get_dependencies(config).ok().flatten();
+        match manager.discover(&cascade) {
+            Err(e) => warn(&format!("Failed to discover stacks: {e}")),
+            Ok(0) => {}
+            Ok(_) => {
+                if let Ok(files) = get_all_terragrunt_files(&o, &git_root) {
+                    let modules: Vec<String> = files
+                        .iter()
+                        .filter_map(|f| paths::rel(&git_root, f).ok())
+                        .collect();
+                    manager.assign_modules(&modules);
+                }
+            }
+        }
+        stack_manager = Some(manager);
+    }
+    let stack_owned = |config: &str| -> bool {
+        stack_manager
+            .as_ref()
+            .is_some_and(|m| paths::rel(&git_root, config).is_ok_and(|rel| m.owns(&rel)))
     };
 
     for working_dir in &working_dirs {
@@ -1219,20 +1280,12 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
                         && project_hcl_dirs
                             .iter()
                             .any(|d| path.starts_with(d.as_str()));
-                    !covered
+                    !covered && !stack_owned(path)
                 })
                 .collect();
-            let skipped = included_by_earlier(&candidates);
             let created: Vec<Res<Option<Project>>> = candidates
                 .par_iter()
-                .enumerate()
-                .map(|(i, path)| {
-                    if skipped[i] {
-                        Ok(None)
-                    } else {
-                        state.create_project(path)
-                    }
-                })
+                .map(|path| state.create_project(path))
                 .collect();
             for (result, path) in created.into_iter().zip(&candidates) {
                 let project = match result {
@@ -1277,6 +1330,22 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         }
     }
 
+    if let Some(manager) = &stack_manager {
+        let terraform_version =
+            |local: &str, dir: &str| state.resolve_terraform_version(local, dir);
+        for project in manager.projects(&terraform_version) {
+            let existing = if o.preserve_projects {
+                projects.iter().position(|p| p.dir == project.dir)
+            } else {
+                None
+            };
+            match existing {
+                Some(i) => projects[i] = project,
+                None => projects.push(project),
+            }
+        }
+    }
+
     if failed > 0 && projects.is_empty() {
         return Err(format!(
             "generation failed: every discovered module ({failed}) errored; see warnings above"
@@ -1293,7 +1362,9 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         projects.retain(|p| !patterns.iter().any(|ex| dir_glob_matches(ex, &p.dir)));
     }
 
-    projects.sort_by(|a, b| a.dir.cmp(&b.dir));
+    // Not a stable sort: projects that share a directory (a stack and a
+    // module, say) come out in the order the original's sort leaves them.
+    gosort::sort_slice(&mut projects, |a, b| a.dir < b.dir);
 
     if o.execution_order_groups || o.depends_on {
         let index: HashMap<String, usize> = projects
@@ -1309,8 +1380,14 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
                 let mut group: i64 = 0;
                 let mut depends_on_list: Vec<String> = Vec::new();
                 let dir = projects[i].dir.clone();
-                let when_modified = projects[i].when_modified.clone().unwrap_or_default();
-                for dep in &when_modified {
+                // What the project watches, and what its dependency blocks
+                // point at, which need not be watched.
+                let mut inputs = projects[i].when_modified.clone().unwrap_or_default();
+                if let Some(edges) = state.dep_edges.get(&dir) {
+                    inputs.extend(edges.iter().cloned());
+                    inputs = unique(inputs);
+                }
+                for dep in &inputs {
                     let dep_path = paths::dir(&paths::join2(&dir, dep));
                     if dep_path == dir {
                         continue;
@@ -1348,11 +1425,25 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
             warn("Computing execution_order_groups failed. Probably cycle exists");
         }
         if o.execution_order_groups {
-            projects.sort_by(|a, b| {
-                a.execution_order_group
-                    .unwrap_or(0)
-                    .cmp(&b.execution_order_group.unwrap_or(0))
-                    .then_with(|| a.dir.cmp(&b.dir))
+            // Of several projects in one directory only the last is given
+            // a group. The original then crashes on the others while
+            // sorting. A stack and a module, or two stacks from a
+            // definition file, can share a directory.
+            if o.enable_stacks
+                && projects.len() > 1
+                && let Some(p) = projects.iter().find(|p| p.execution_order_group.is_none())
+            {
+                return Err(format!(
+                    "cannot compute execution_order_group: more than one project has the directory {:?}",
+                    p.dir
+                ));
+            }
+            gosort::sort_slice(&mut projects, |a, b| {
+                let (ga, gb) = (
+                    a.execution_order_group.unwrap_or(0),
+                    b.execution_order_group.unwrap_or(0),
+                );
+                if ga == gb { a.dir < b.dir } else { ga < gb }
             });
         }
     }

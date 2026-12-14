@@ -513,6 +513,122 @@ impl Host for TgHost<'_> {
 }
 
 // ---------------------------------------------------------------------------
+// Evaluation for stack discovery
+// ---------------------------------------------------------------------------
+
+/// Evaluates single attributes the way stack discovery does: with the
+/// terragrunt functions and the `values` of a sidecar file, but without
+/// locals, includes or dependencies.
+///
+/// The directory a generated unit will live in does not exist before
+/// `terragrunt stack generate` has run, so the original replaces the two
+/// functions that would run git there: `get_repo_root()` is the `--root`
+/// directory, and `get_path_from_repo_root()` is the anchor directory
+/// relative to it.
+pub struct StackScope {
+    ctx: Ctx,
+    base_dir: String,
+    roots: BTreeMap<String, Value>,
+    repo_root: String,
+    path_from_repo_root: Option<String>,
+}
+
+struct StackHost<'a> {
+    inner: TgHost<'a>,
+    scope: &'a StackScope,
+}
+
+impl Host for StackHost<'_> {
+    fn base_dir(&self) -> &str {
+        self.inner.base_dir()
+    }
+
+    fn call(&self, name: &str, args: &[Value]) -> Option<Res<Value>> {
+        let fixed = match name {
+            "get_repo_root" => Some(&self.scope.repo_root),
+            "get_path_from_repo_root" => self.scope.path_from_repo_root.as_ref(),
+            _ => None,
+        };
+        match fixed {
+            Some(_) if !args.is_empty() => Some(Err(format!(
+                "Too many function arguments: {name} takes no arguments"
+            ))),
+            Some(value) => Some(Ok(Value::str(value))),
+            None => self.inner.call(name, args),
+        }
+    }
+}
+
+impl StackScope {
+    /// `config_path` is what terragrunt believes it is processing (empty
+    /// for a stack file, which the original evaluates with blank options),
+    /// `base_dir` is where filesystem functions resolve relative paths, and
+    /// `anchor_dir` is the directory `get_path_from_repo_root()` describes.
+    pub fn new(config_path: &str, base_dir: &str, anchor_dir: &str, git_root: &str) -> Self {
+        let ctx = Ctx::leaf(config_path);
+        let roots = if config_path.is_empty() {
+            BTreeMap::new()
+        } else {
+            initial_roots(engine(), &ctx)
+        };
+        let repo_root = paths::clean(git_root);
+        // Outside the repository the original keeps the real function.
+        let path_from_repo_root = paths::rel(&repo_root, anchor_dir)
+            .ok()
+            .filter(|rel| !rel.starts_with(".."));
+        StackScope {
+            ctx,
+            base_dir: base_dir.to_string(),
+            roots,
+            repo_root,
+            path_from_repo_root,
+        }
+    }
+
+    pub fn eval(&self, e: &Expr) -> Res<Value> {
+        let host = StackHost {
+            inner: TgHost {
+                eng: engine(),
+                ctx: &self.ctx,
+                base_dir: self.base_dir.clone(),
+                current: &[],
+                original: None,
+                tracking: false,
+            },
+            scope: self,
+        };
+        // Nothing evaluated here is memoised, so it must not mark an
+        // enclosing evaluation as depending on the original config path.
+        let outer = ORIGINAL_USED.with(|c| c.replace(false));
+        let result = Eval::new(&self.roots, &host).eval(e);
+        ORIGINAL_USED.with(|c| c.set(outer));
+        result
+    }
+}
+
+struct NoFunctions;
+
+impl Host for NoFunctions {
+    fn base_dir(&self) -> &str {
+        "."
+    }
+
+    fn call(&self, _name: &str, _args: &[Value]) -> Option<Res<Value>> {
+        Some(Err("Function calls not allowed".into()))
+    }
+}
+
+/// Evaluates an expression that needs neither functions nor variables, as
+/// `hcl.Expression.Value(nil)` does. Anything else is an error.
+pub fn eval_literal(e: &Expr) -> Res<Value> {
+    if !crate::ast::is_static(e) {
+        return Err("Functions and variables are not allowed here".into());
+    }
+    let roots = BTreeMap::new();
+    Eval::new(&roots, &NoFunctions).eval(e)
+}
+
+// ---------------------------------------------------------------------------
 // Base blocks: include, feature, locals
 // ---------------------------------------------------------------------------
 

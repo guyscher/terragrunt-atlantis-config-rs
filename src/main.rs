@@ -9,10 +9,12 @@ mod ast;
 mod eval;
 mod funcs;
 mod generate;
+mod gosort;
 mod hclparse;
 mod json_cfg;
 mod parse;
 mod paths;
+mod stacks;
 mod tfmod;
 mod tg;
 mod value;
@@ -187,6 +189,19 @@ struct GenerateArgs {
           default_value_t = false, default_missing_value = "true")]
     allow_config_command_execution: bool,
 
+    /// Enable Terragrunt stack discovery and generation. Stacks are discovered from terragrunt.stack.hcl files and, optionally, from the file given by --stack-definition-file
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    enable_stacks: bool,
+
+    /// Default workflow name for stack projects. If not set, uses the value from --workflow flag or stack configuration
+    #[arg(long, default_value = "")]
+    stack_workflow: String,
+
+    /// Path to a YAML/JSON file defining additional stacks (relative to --root when not absolute). Only used together with --enable-stacks
+    #[arg(long, default_value = "")]
+    stack_definition_file: String,
+
     /// Positional arguments are accepted and ignored, as in the original.
     #[arg(hide = true)]
     ignored: Vec<String>,
@@ -241,6 +256,9 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         git_filter: a.filter_git,
         delete_source_branch_on_merge: a.delete_source_branch_on_merge,
         allow_config_command_execution: a.allow_config_command_execution,
+        enable_stacks: a.enable_stacks,
+        stack_workflow: a.stack_workflow,
+        stack_definition_file: a.stack_definition_file,
     };
     // A line when the run starts and one when it ends, so that a run with
     // no errors still shows up in the Atlantis hook output. They go to
