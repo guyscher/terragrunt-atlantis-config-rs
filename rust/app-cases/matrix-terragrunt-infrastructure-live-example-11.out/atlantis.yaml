@@ -1,0 +1,83 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/mysql.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: non-prod/us-east-1/qa/mysql
+  execution_order_group: 0
+  name: non-prod_us-east-1_qa_mysql
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/webserver-cluster.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: non-prod/us-east-1/qa/webserver-cluster
+  execution_order_group: 0
+  name: non-prod_us-east-1_qa_webserver-cluster
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/mysql.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: non-prod/us-east-1/stage/mysql
+  execution_order_group: 0
+  name: non-prod_us-east-1_stage_mysql
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/webserver-cluster.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: non-prod/us-east-1/stage/webserver-cluster
+  execution_order_group: 0
+  name: non-prod_us-east-1_stage_webserver-cluster
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/mysql.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: prod/us-east-1/prod/mysql
+  execution_order_group: 0
+  name: prod_us-east-1_prod_mysql
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../../../_envcommon/webserver-cluster.hcl
+    - ../../../account.hcl
+    - ../../region.hcl
+    - ../env.hcl
+  dir: prod/us-east-1/prod/webserver-cluster
+  execution_order_group: 0
+  name: prod_us-east-1_prod_webserver-cluster
+version: 3

@@ -2,6 +2,8 @@
 //! Atlantis repo config. A port of `cmd/generate.go`, kept structurally
 //! close to the original so its behaviour (quirks included) carries over.
 
+use crate::config_guard;
+use crate::engine_cli::{self, Engine};
 use crate::gosort;
 use crate::paths;
 use crate::stacks;
@@ -23,6 +25,11 @@ pub struct Opts {
     pub automerge: bool,
     pub ignore_parent_terragrunt: bool,
     pub ignore_dependency_blocks: bool,
+    /// Cli engine only: watch a dependency that is a parent directory by
+    /// its own files, not by everything under it.
+    pub disable_watch_ancestor_dependencies_recursively: bool,
+    /// `auto`, `library` or `cli`.
+    pub engine: String,
     pub parallel: bool,
     pub create_workspace: bool,
     pub create_project_name: bool,
@@ -198,30 +205,45 @@ fn merge_resolved(mut parent: ResolvedLocals, child: ResolvedLocals) -> Resolved
     parent
 }
 
+/// The terraform version for a project: its `atlantis_terraform_version`
+/// local, else the nearest `.terraform-version` file between its directory
+/// and the repository root, else the `--terraform-version` default.
+pub(crate) fn resolve_terraform_version(o: &Opts, local: &str, project_dir: &str) -> String {
+    if !local.is_empty() {
+        return local.to_string();
+    }
+    let root = paths::clean(&o.git_root);
+    let mut dir = paths::abs(project_dir);
+    loop {
+        if let Ok(raw) = std::fs::read_to_string(paths::join2(&dir, ".terraform-version")) {
+            let v = raw.trim();
+            if !v.is_empty() {
+                return v.to_string();
+            }
+        }
+        if dir == root || !dir.starts_with(&format!("{root}/")) {
+            break;
+        }
+        dir = paths::dir(&dir);
+    }
+    o.default_terraform_version.clone()
+}
+
+/// The name and the workspace of a project, when asked for: its directory
+/// with everything but letters, digits, `_` and `-` replaced.
+pub(crate) fn project_names(o: &Opts, project: &mut Project) {
+    let name = NAME_RE.replace_all(&project.dir, "_").into_owned();
+    if o.create_project_name {
+        project.name = name.clone();
+    }
+    if o.create_workspace {
+        project.workspace = name;
+    }
+}
+
 impl State {
-    /// The terraform version for a project: its `atlantis_terraform_version`
-    /// local, else the nearest `.terraform-version` file between its
-    /// directory and the repository root, else the `--terraform-version`
-    /// default.
     fn resolve_terraform_version(&self, local: &str, project_dir: &str) -> String {
-        if !local.is_empty() {
-            return local.to_string();
-        }
-        let root = paths::clean(&self.opts.git_root);
-        let mut dir = paths::abs(project_dir);
-        loop {
-            if let Ok(raw) = std::fs::read_to_string(paths::join2(&dir, ".terraform-version")) {
-                let v = raw.trim();
-                if !v.is_empty() {
-                    return v.to_string();
-                }
-            }
-            if dir == root || !dir.starts_with(&format!("{root}/")) {
-                break;
-            }
-            dir = paths::dir(&dir);
-        }
-        self.opts.default_terraform_version.clone()
+        resolve_terraform_version(&self.opts, local, project_dir)
     }
 
     /// `makePathAbsolute`
@@ -431,13 +453,7 @@ impl State {
     }
 
     fn project_names(&self, project: &mut Project) {
-        let name = NAME_RE.replace_all(&project.dir, "_").into_owned();
-        if self.opts.create_project_name {
-            project.name = name.clone();
-        }
-        if self.opts.create_workspace {
-            project.workspace = name;
-        }
+        project_names(&self.opts, project);
     }
 
     /// `createProject`
@@ -789,7 +805,13 @@ fn get_all_terragrunt_files(o: &Opts, path: &str) -> Res<Vec<String>> {
     if !o.filter_paths.is_empty() && o.project_hcl_files.is_empty() {
         working_paths.clear();
         for filter in &o.filter_paths {
-            working_paths.extend(go_glob(filter)?);
+            let matched = go_glob(filter)?;
+            // A filter that matches nothing is an error, not an empty
+            // config: a typo should not look like a healthy run.
+            if matched.is_empty() {
+                return Err(format!("--filter {filter:?} matched no directories"));
+            }
+            working_paths.extend(matched);
         }
     }
     let extra = paths::base(path);
@@ -1101,7 +1123,7 @@ pub(crate) fn warn(msg: &str) {
 /// `--exclude` patterns as paths relative to the repository root. A pattern
 /// given as an absolute path, or starting with `.`, is resolved against the
 /// current directory first.
-fn normalize_filter_paths(filters: &[String], root: &str) -> Vec<String> {
+pub(crate) fn normalize_filter_paths(filters: &[String], root: &str) -> Vec<String> {
     let abs_root = paths::abs(root);
     filters
         .iter()
@@ -1120,7 +1142,10 @@ fn normalize_filter_paths(filters: &[String], root: &str) -> Vec<String> {
 /// Whether `pattern` selects the directory `path` or one of its ancestors.
 /// A plain path selects itself and everything beneath it; a glob (`*`, `?`,
 /// `[...]`, and `**` for any number of segments) is tried at every level.
-fn dir_glob_matches(pattern: &str, path: &str) -> bool {
+pub(crate) fn dir_glob_matches(pattern: &str, path: &str) -> bool {
+    // Backslashes are separators too, whatever system wrote the pattern.
+    let (pattern, path) = (pattern.replace('\\', "/"), path.replace('\\', "/"));
+    let (pattern, path) = (pattern.as_str(), path.as_str());
     let pattern = pattern.strip_suffix('/').unwrap_or(pattern);
     if !pattern.contains(['*', '?', '[', '\\']) {
         return path == pattern || path.starts_with(&format!("{pattern}/"));
@@ -1150,15 +1175,8 @@ fn match_segments(pattern: &[&str], name: &[&str]) -> bool {
     let Some((first, rest)) = name.split_first() else {
         return false;
     };
-    let options = glob::MatchOptions {
-        case_sensitive: true,
-        require_literal_separator: true,
-        require_literal_leading_dot: false,
-    };
-    glob::Pattern::new(head)
-        .map(|p| p.matches_with(first, options))
-        .unwrap_or(false)
-        && match_segments(tail, rest)
+    // A malformed pattern matches nothing.
+    paths::glob_match(head, first) == Some(true) && match_segments(tail, rest)
 }
 
 /// Runs the generator and returns the YAML document and the number of
@@ -1166,11 +1184,6 @@ fn match_segments(pattern: &[&str], name: &[&str]) -> bool {
 pub fn run(mut o: Opts) -> Res<(String, usize)> {
     o.git_root = format!("{}/", paths::abs(&o.git_root));
     tg::allow_command_execution(o.allow_config_command_execution);
-    if o.allow_config_command_execution {
-        warn(
-            "--allow-config-command-execution is set: run_cmd() in the repository's configs will run commands with this process's credentials",
-        );
-    }
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(o.num_executors.max(1))
         .stack_size(16 * 1024 * 1024)
@@ -1211,6 +1224,40 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         old_raw = old.raw;
     }
 
+    // Which engine `--engine` comes to is decided here, after the old
+    // config is read, as in the original: `auto` asks the terragrunt binary
+    // for its version.
+    let engine = engine_cli::resolve_engine(&o.engine);
+    if engine == Engine::Library {
+        warn(
+            "deprecated: the embedded terragrunt library engine (--engine=library) is frozen at terragrunt v0.99.x and will be removed in v1.27 of terragrunt-atlantis-config. Migrate to the CLI engine: upgrade terragrunt to v1.x (or run --engine=cli with a v1.x binary on PATH); --engine=auto does this automatically once terragrunt v1+ is installed.",
+        );
+        if o.allow_config_command_execution {
+            warn(config_guard::ALLOW_WARNING);
+        }
+    }
+    if o.enable_stacks {
+        warn(
+            "deprecated: --enable-stacks will be removed in v1.27 of terragrunt-atlantis-config, together with the library engine. With terragrunt v1.x the CLI engine handles stacks natively (a terragrunt.stack.hcl owns its whole directory subtree); run with --engine=cli and a terragrunt v1+ binary to be ready.",
+        );
+    }
+    if engine == Engine::Cli {
+        // The cli engine has the terragrunt binary find the projects. What
+        // is done with them afterwards is shared with the library engine.
+        for project in engine_cli::generate_projects(&o)? {
+            let existing = if o.preserve_projects {
+                projects.iter().position(|p| p.dir == project.dir)
+            } else {
+                None
+            };
+            match existing {
+                Some(i) => projects[i] = project,
+                None => projects.push(project),
+            }
+        }
+        working_dirs.clear();
+    }
+
     let mut failed = 0usize;
     let state = State {
         opts: o.clone(),
@@ -1222,10 +1269,7 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
     // Stacks are found first: they decide which configs get no project of
     // their own.
     let mut stack_manager: Option<stacks::Manager> = None;
-    if o.enable_stacks {
-        warn(
-            "deprecated: --enable-stacks will be removed in v1.27 of terragrunt-atlantis-config, together with the library engine. With terragrunt v1.x the CLI engine handles stacks natively (a terragrunt.stack.hcl owns its whole directory subtree); run with --engine=cli and a terragrunt v1+ binary to be ready.",
-        );
+    if o.enable_stacks && engine == Engine::Library {
         let definition_file =
             if o.stack_definition_file.is_empty() || paths::is_abs(&o.stack_definition_file) {
                 o.stack_definition_file.clone()
@@ -1366,7 +1410,9 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
     // module, say) come out in the order the original's sort leaves them.
     gosort::sort_slice(&mut projects, |a, b| a.dir < b.dir);
 
-    if o.execution_order_groups || o.depends_on {
+    // The cli engine has already ordered its projects, from the
+    // dependencies terragrunt reported.
+    if (o.execution_order_groups || o.depends_on) && engine == Engine::Library {
         let index: HashMap<String, usize> = projects
             .iter()
             .enumerate()

@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples_issues/terraform_version_file", "--enable-stacks"]
+status.code = 0
+fs.sandbox = true

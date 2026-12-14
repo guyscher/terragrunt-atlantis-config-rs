@@ -1,0 +1,70 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+  dir: myproject/eu-south-1/stage/network
+  execution_order_group: 0
+  name: myproject_eu-south-1_stage_network
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../terragrunt.hcl
+  dir: myproject/global/dns
+  execution_order_group: 0
+  name: myproject_global_dns
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../terragrunt.hcl
+  dir: myproject/global/iam
+  execution_order_group: 0
+  name: myproject_global_iam
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../../stage/network/terragrunt.hcl
+  depends_on:
+  - myproject_eu-south-1_stage_network
+  dir: myproject/eu-south-1/infra/network
+  execution_order_group: 1
+  name: myproject_eu-south-1_infra_network
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../network/terragrunt.hcl
+  depends_on:
+  - myproject_eu-south-1_stage_network
+  dir: myproject/eu-south-1/stage/dbs
+  execution_order_group: 1
+  name: myproject_eu-south-1_stage_dbs
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+    - ../network/terragrunt.hcl
+    - ../../stage/network/terragrunt.hcl
+  depends_on:
+  - myproject_eu-south-1_infra_network
+  - myproject_eu-south-1_stage_network
+  dir: myproject/eu-south-1/infra/apps
+  execution_order_group: 2
+  name: myproject_eu-south-1_infra_apps
+version: 3

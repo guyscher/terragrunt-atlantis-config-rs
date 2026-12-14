@@ -1,0 +1,31 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: defaultWorkflow
+  execution_order_group: 0
+  name: defaultWorkflow
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: workflowA
+  execution_order_group: 0
+  name: workflowA
+  workflow: workflowA
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: workflowB
+  execution_order_group: 0
+  name: workflowB
+  workflow: workflowB
+version: 3

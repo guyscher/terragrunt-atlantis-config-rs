@@ -1,0 +1,21 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../dep/terragrunt.hcl
+    - ../dep/shared.tfvars
+  dir: app
+  name: app
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: dep
+  name: dep
+version: 3

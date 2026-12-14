@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/multi_accounts_vpc_route53_tgw", "--enable-stacks"]
+status.code = 0
+fs.sandbox = true

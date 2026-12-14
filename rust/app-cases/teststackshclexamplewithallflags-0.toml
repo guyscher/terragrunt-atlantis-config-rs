@@ -1,0 +1,4 @@
+bin.name = "original"
+args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples/stacks_hcl_example", "--enable-stacks", "--autoplan", "--create-project-name", "--create-workspace", "--stack-workflow", "terragrunt-stack"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,32 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../root.hcl
+  dir: excluded
+  execution_order_group: 0
+  name: excluded
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../root.hcl
+  dir: excluded_apply_only
+  execution_order_group: 0
+  name: excluded_apply_only
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../root.hcl
+  dir: planned
+  execution_order_group: 0
+  name: planned
+version: 3

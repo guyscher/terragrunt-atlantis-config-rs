@@ -1,0 +1,40 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+  dir: network-account/eu-west-1/network/transit-gateway
+  execution_order_group: 0
+  name: network-account_eu-west-1_network_transit-gateway
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  depends_on:
+  - network-account_eu-west-1_network_transit-gateway
+  dir: prod/eu-west-1/env-a/network/vpc
+  execution_order_group: 1
+  name: prod_eu-west-1_env-a_network_vpc
+- autoplan:
+    enabled: true
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../env-a/network/vpc/terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  depends_on:
+  - prod_eu-west-1_env-a_network_vpc
+  - network-account_eu-west-1_network_transit-gateway
+  dir: prod/eu-west-1/_global/route53/test-zone
+  execution_order_group: 2
+  name: prod_eu-west-1__global_route53_test-zone
+version: 3

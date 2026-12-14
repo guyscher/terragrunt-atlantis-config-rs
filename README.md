@@ -6,10 +6,10 @@ it reads a repository of [terragrunt](https://terragrunt.gruntwork.io/)
 projects and writes the [Atlantis](https://www.runatlantis.io/) repo config
 (`atlantis.yaml`) for it, with the dependencies between projects worked out.
 
-It takes the original's command line and, for the features it implements,
-writes the same file byte for byte as the original's library engine at
-v1.26.5. It is one to two orders of magnitude faster, and it does not run
-commands from the repository's configs.
+It takes the original's command line and writes the same file byte for
+byte as the original at v1.26.5, with both of its engines. Its library
+engine is one to two orders of magnitude faster than the original's, and
+it does not run commands from the repository's configs.
 
 ```sh
 terragrunt-atlantis-config generate --output atlantis.yaml --autoplan --create-project-name
@@ -121,33 +121,56 @@ repos:
       - run: terragrunt-atlantis-config generate --output atlantis.yaml --autoplan --parallel --create-workspace
 ```
 
-## How compatibility is checked
+## Engines
 
-The original has two engines. Its library engine evaluates configs with an
-embedded terragrunt parser; its newer CLI engine asks the `terragrunt`
-binary, and watches a different set of files per project. This port
-reproduces the library engine.
+Like the original, the tool has two engines, selected with `--engine`.
+
+- **`library`** evaluates the terragrunt configs itself. This is the fast
+  one: the timings above are for it. It needs no terragrunt binary.
+- **`cli`** runs `terragrunt find` and builds the config from what
+  terragrunt reports. It watches every file a config reads, so it follows
+  whatever terragrunt you have installed, and it takes as long as
+  terragrunt does. It needs terragrunt v1 or later on `PATH`, and refuses
+  to start when any config in the checkout calls `run_cmd()` or
+  `sops_decrypt_file()` unless `--allow-config-command-execution` is given.
+- **`auto`** (the default) is `cli` when terragrunt v1 or later is on
+  `PATH` and `library` otherwise, as in the original.
+
+The two engines write different watch lists for the same repository, by
+design. **Name the engine in your Atlantis hook**: with `auto`, the same
+command gives a different file, at a very different speed, depending on
+whether terragrunt is installed where it runs.
+
+## How compatibility is checked
 
 **Against the original binary.** `scripts/difftest.py` runs the original
 and this port on the same cases and requires the same exit status and a
 byte-identical output file. The cases are every test in the original's main
-test file, plus a matrix of ten flag combinations over each of its fixture
-directories: 546 cases. `scripts/check-flags.py` adds `--exclude`, configs
-that fail to evaluate, and command execution. CI builds the original from
-source and runs both on every change.
+test file, plus a matrix of twelve flag combinations over each of its
+fixture directories.
+
+| Run | Cases |
+| --- | ---: |
+| `scripts/difftest.py` (library engine) | 828 |
+| `ENGINE=cli scripts/difftest.py` (needs terragrunt v1 on `PATH`) | 909 |
+| `ENGINE=auto scripts/difftest.py` (both pick the same engine) | 338 |
+| `scripts/check-flags.py` (flags and behaviours the matrix does not reach) | 180 checks |
+
+CI builds the original from source and runs all four on every change.
 
 ```sh
 git clone --branch v1.26.5 https://github.com/dbccompany/terragrunt-atlantis-config /tmp/upstream
 (cd /tmp/upstream && go build -o /tmp/tac-go .)
 cargo build --release
 scripts/difftest.py /tmp/upstream /tmp/tac-go target/release/terragrunt-atlantis-config
+ENGINE=cli scripts/difftest.py /tmp/upstream /tmp/tac-go target/release/terragrunt-atlantis-config
 scripts/check-flags.py /tmp/upstream /tmp/tac-go target/release/terragrunt-atlantis-config
 ```
 
 **Against a recording of the original.**
 [rust-anything](https://github.com/erkamyaman/rust-anything) recorded what
-the original does on those cases (`rust/app-cases/`), and replays any build
-against the recording, with no Go toolchain needed:
+the original's library engine does on those cases (`rust/app-cases/`), and
+replays any build against the recording, with no Go toolchain needed:
 
 ```sh
 cargo install rust-anything --locked
@@ -162,20 +185,17 @@ the cases above cover the original's fixtures, not your configs.
 
 ### Not implemented
 
-- **Stacks** (`--enable-stacks` and `terragrunt.stack.hcl`).
-- **The CLI engine** (`--engine`), and what depends on it: watching every
-  file a config reads, honouring `exclude` blocks,
-  `--watch-ancestor-dependencies-recursively`.
-- `--filter-git`, `--terraform-distribution` and the
-  `atlantis_terraform_distribution` local, `.terraform-version` files,
-  `--delete-source-branch-on-merge`.
 - `get_aws_account_id()`, `get_aws_account_alias()`,
   `get_aws_caller_identity_arn()`, `get_aws_caller_identity_user_id()`,
-  `sops_decrypt_file()` and `read_tfvars_file()` fail with an error, as does
-  any Terraform function not in the list below.
-- A config read with `read_terragrunt_config()` does not have the outputs
-  of its `dependency` blocks, and does not merge the inputs of configs it
-  includes.
+  `sops_decrypt_file()` and `read_tfvars_file()` fail with an error in the
+  library engine, as does any Terraform function not in the list below.
+- In the library engine, a config read with `read_terragrunt_config()` does
+  not have the outputs of its `dependency` blocks, and does not merge the
+  inputs of configs it includes.
+- Stacks, in corners the checks do not reach: a unit config that includes a
+  `.json` config is not read into, and a stack definition file is read as
+  YAML 1.2, so a quoted `'yes'` is a string where the original reads a
+  boolean and reports an error.
 - Windows.
 
 ### Different on purpose
@@ -184,6 +204,9 @@ the cases above cover the original's fixtures, not your configs.
   `dependency` blocks; this port evaluates only the attributes it reads.
   A project whose `env_vars`, hooks or mock outputs call `run_cmd()`, or
   fail to evaluate, is skipped by the original and generated by this port.
+- **Where the original crashes.** With stacks and
+  `--execution-order-groups`, two projects that share a directory make the
+  original abort; this port reports an error.
 - **Logging.** The original logs a line per project. This port prints one
   line when it starts and one when it finishes (with the number of projects
   and the time taken), warnings, and one `Error: ...` line when it fails.
@@ -193,22 +216,19 @@ the cases above cover the original's fixtures, not your configs.
   file is reported.
 - **Cache directories.** `.terragrunt-cache` and `.terraform` directories
   are never searched, for `root.hcl` either.
-- **`--ignore-parent-terragrunt=false` is deterministic.** In the original,
-  whether a config that another config includes becomes a project depends
-  on which goroutine reaches a shared cache first. With `--num-executors 1`
-  the original is repeatable, and this port gives that answer for any
-  number of executors. In one case the answers can still differ: a config
-  that is only found to be included while following the dependencies of a
-  config earlier in directory order.
 - **No deadlock.** The original hangs on a config that lists itself among
   its dependencies. This port does not.
+- **No network.** To classify a `bitbucket.org/...` module source, the
+  original's library engine asks the Bitbucket API, and skips the project
+  when the request fails. This port treats such a source as remote without
+  asking.
 - **`get_repo_root()`** and friends walk up to the nearest `.git` instead
   of running `git`, so `GIT_DIR` and similar overrides are not honoured.
 - **Error messages** have different wording, and some configs that the
   original rejects are accepted: a conditional only evaluates the branch it
   selects, and some type mismatches that HCL reports are not checked.
 
-### Same as the original since v1.21.1
+### What changed in the original since v1.21.1, all reproduced
 
 - A config that cannot be evaluated is skipped with a warning; the run
   fails only when every config fails.
@@ -217,6 +237,12 @@ the cases above cover the original's fixtures, not your configs.
   carried over from an existing output file as written.
 - A `terragrunt.values.hcl` next to a config provides its `values`.
 - `depends_on` lists each project once.
+- Stacks: `--enable-stacks`, `--stack-definition-file`, `--stack-workflow`.
+- `--filter-git`, `--terraform-distribution` and the
+  `atlantis_terraform_distribution` local, `.terraform-version` files,
+  `--delete-source-branch-on-merge`.
+- A `--filter` that matches no directory is an error.
+- An included config is followed like any other dependency.
 
 ### Functions
 

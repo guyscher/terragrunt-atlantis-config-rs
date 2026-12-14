@@ -2,15 +2,20 @@
 //! repository of terragrunt projects.
 //!
 //! A Rust port of <https://github.com/dbccompany/terragrunt-atlantis-config>
-//! (v1.26.5, library engine) with the same command line and byte-identical
+//! (v1.26.5, both engines) with the same command line and byte-identical
 //! output for the features it implements.
 
 mod ast;
+mod config_guard;
+mod engine_cli;
 mod eval;
 mod funcs;
 mod generate;
+mod gojson;
 mod gosort;
+mod hclident;
 mod hclparse;
+mod hclsyntax;
 mod json_cfg;
 mod parse;
 mod paths;
@@ -75,6 +80,11 @@ struct GenerateArgs {
     #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
           default_value_t = false, default_missing_value = "true")]
     ignore_dependency_blocks: bool,
+
+    /// CLI engine only. When true, a dependency on an ancestor directory (a unit whose directory also contains its dependents) is watched non-recursively: only the ancestor's own files, and the files it reads from beneath its directory, so sibling units no longer re-plan each other. Default is false, which watches every .hcl and .tf* file in the ancestor's whole subtree
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    disable_watch_ancestor_dependencies_recursively: bool,
 
     /// Enables plans and applys to happen in parallel. Default is enabled
     #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
@@ -176,7 +186,7 @@ struct GenerateArgs {
           default_value_t = false, default_missing_value = "true")]
     delete_source_branch_on_merge: bool,
 
-    /// Parsing engine. This port implements 'library' (the embedded evaluator); 'auto' selects it. 'cli' is not implemented
+    /// Parsing engine: 'cli' discovers via the terragrunt binary (required for terragrunt v1.x), 'library' uses the embedded evaluator, 'auto' picks cli when terragrunt v1+ is installed and library otherwise
     #[arg(long, default_value = "auto")]
     engine: String,
 
@@ -212,20 +222,6 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         return Err("required flag(s) \"create-project-name\" not set".into());
     }
     let _ = (a.create_parent_project, &a.ignored);
-    match a.engine.as_str() {
-        "auto" | "library" => {}
-        "cli" => {
-            return Err(
-                "--engine cli is not implemented by this port; use the library engine (the default)"
-                    .into(),
-            );
-        }
-        other => {
-            return Err(format!(
-                "unknown engine {other:?}: expected auto, library or cli"
-            ));
-        }
-    }
     let output_path = a.output.clone();
     let opts = generate::Opts {
         git_root: a.root.unwrap_or_else(|| paths::cwd().to_string()),
@@ -233,6 +229,11 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         automerge: a.automerge,
         ignore_parent_terragrunt: a.ignore_parent_terragrunt,
         ignore_dependency_blocks: a.ignore_dependency_blocks,
+        disable_watch_ancestor_dependencies_recursively: a
+            .disable_watch_ancestor_dependencies_recursively,
+        // Any value other than these three is the library engine, as in
+        // the original.
+        engine: a.engine,
         parallel: a.parallel,
         create_workspace: a.create_workspace,
         create_project_name: a.create_project_name,

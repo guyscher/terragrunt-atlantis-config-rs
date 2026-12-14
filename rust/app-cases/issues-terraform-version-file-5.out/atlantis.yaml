@@ -1,0 +1,32 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: env/deep/nested
+  execution_order_group: 0
+  name: env_deep_nested
+  terraform_version: 1.5.7
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: env/freeform
+  execution_order_group: 0
+  name: env_freeform
+  terraform_version: 1.2.9
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: env/pinned
+  execution_order_group: 0
+  name: env_pinned
+  terraform_version: 1.5.7
+version: 3

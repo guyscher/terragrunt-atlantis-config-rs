@@ -1,4 +1,0 @@
-bin.name = "original"
-args = ["generate", "--output", "atlantis.yaml", "--root", "test_examples", "--project-hcl-files=env.hcl", "--create-hcl-project-childs=true", "--create-hcl-project-external-childs=true"]
-status.code = 0
-fs.sandbox = true

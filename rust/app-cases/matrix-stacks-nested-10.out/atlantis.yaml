@@ -1,0 +1,25 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  dir: catalog/db
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - '**/*.hcl'
+    - '**/*.tf*'
+    - ../../catalog/vpc/**/*.hcl
+    - ../../catalog/vpc/**/*.tf*
+    - ../../catalog/mini-stack/**/*.hcl
+    - ../../catalog/mini-stack/**/*.tf*
+  dir: live/prod
+version: 3
