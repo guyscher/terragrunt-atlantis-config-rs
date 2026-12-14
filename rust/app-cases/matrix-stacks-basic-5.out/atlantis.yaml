@@ -1,0 +1,32 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: app-a
+  execution_order_group: 0
+  name: app-a
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: app-b
+  execution_order_group: 0
+  name: app-b
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../app-a/terragrunt.hcl
+  depends_on:
+  - app-a
+  dir: app-c
+  execution_order_group: 1
+  name: app-c
+version: 3

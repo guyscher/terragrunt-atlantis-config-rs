@@ -9,6 +9,23 @@ use std::sync::Arc;
 
 pub type Res<T> = Result<T, String>;
 
+/// Prefix of an error that must stop the whole run. Other errors raised
+/// while evaluating one config only cause that config to be skipped.
+const FATAL: char = '\u{1}';
+
+pub fn fatal(msg: impl AsRef<str>) -> String {
+    format!("{FATAL}{}", msg.as_ref())
+}
+
+pub fn is_fatal(err: &str) -> bool {
+    err.contains(FATAL)
+}
+
+/// The error text without the marker, for printing.
+pub fn display_error(err: &str) -> String {
+    err.replace(FATAL, "")
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
     Null,

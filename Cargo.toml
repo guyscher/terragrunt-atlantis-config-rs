@@ -1,14 +1,14 @@
 [package]
 name = "terragrunt-atlantis-config"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Generates Atlantis config for terragrunt projects. A fast Rust port of transcend-io/terragrunt-atlantis-config."
+description = "Generates Atlantis config for terragrunt projects. A fast Rust port of terragrunt-atlantis-config."
 license = "MIT"
 repository = "https://github.com/guyscher/terragrunt-atlantis-config-rs"
 readme = "README.md"
 keywords = ["terragrunt", "atlantis", "terraform"]
 categories = ["command-line-utilities"]
-exclude = ["/test_examples", "/test_examples_errors", "/rust", "/scripts", "/.github"]
+exclude = ["/test_examples", "/test_examples_errors", "/test_examples_issues", "/rust", "/scripts", "/.github"]
 
 [dependencies]
 base64 = "0.23.1"

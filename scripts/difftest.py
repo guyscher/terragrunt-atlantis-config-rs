@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Differential test against the original Go implementation.
+"""Differential test against the original Go implementation
+(github.com/dbccompany/terragrunt-atlantis-config, library engine).
 
 Runs the Go binary and the Rust binary on the same cases and requires the
 same exit status and a byte-identical output file.
@@ -53,6 +54,14 @@ FLAG_SETS = [
     ["--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"],
     ["--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"],
 ]
+
+# Cases on which the original deadlocks (a config that lists itself as a
+# dependency), so there is nothing to record.
+ORIGINAL_DEADLOCKS = {"matrix/with_original_dir/2"}
+
+# Features of the original that this port does not implement. Cases that
+# need them are left out and counted.
+UNSUPPORTED_FLAGS = {"--enable-stacks"}
 
 OLD_CONFIG = """automerge: false
 parallel_apply: true
@@ -143,8 +152,11 @@ def run(binary, args, old):
     if old is not None:
         with open(out, "w") as f:
             f.write(old)
+    # The original runs with its library engine, which is the one this port
+    # reproduces. ORIGINAL_ARGS overrides the extra flags given to it.
+    extra = os.environ.get("ORIGINAL_ARGS", "--engine library").split() if binary == GO else []
     proc = subprocess.run(
-        [binary, "generate", "--output", out] + args,
+        [binary, "generate", "--output", out] + args + extra,
         cwd=CMD,
         capture_output=True,
         text=True,
@@ -167,6 +179,8 @@ def emit_inputs(cases, path):
         for name, args, old in cases:
             if any(os.path.isabs(a) or a == "." for a in args):
                 continue
+            if name in ORIGINAL_DEADLOCKS:
+                continue
             fixed = [a[3:] if a.startswith("../test_examples") else a for a in args]
             key = json.dumps([fixed, old])
             if key in seen:
@@ -184,6 +198,10 @@ def emit_inputs(cases, path):
 
 def main():
     cases = upstream_cases() + matrix_cases()
+    unsupported = [c for c in cases if any(a in UNSUPPORTED_FLAGS for a in c[1])]
+    cases = [c for c in cases if c not in unsupported]
+    if unsupported:
+        print(f"not compared: {len(unsupported)} cases use {', '.join(sorted(UNSUPPORTED_FLAGS))}")
     if ONLY:
         cases = [c for c in cases if ONLY in c[0]]
     if os.environ.get("EMIT_INPUTS"):

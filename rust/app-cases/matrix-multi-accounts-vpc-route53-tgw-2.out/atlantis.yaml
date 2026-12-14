@@ -1,0 +1,32 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../terragrunt.hcl
+  dir: network-account/eu-west-1/network/transit-gateway
+  workspace: network-account_eu-west-1_network_transit-gateway
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../env-a/network/vpc/terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  dir: prod/eu-west-1/_global/route53/test-zone
+  workspace: prod_eu-west-1__global_route53_test-zone
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../../../terragrunt.hcl
+    - ../../../../../network-account/eu-west-1/network/transit-gateway/terragrunt.hcl
+  dir: prod/eu-west-1/env-a/network/vpc
+  workspace: prod_eu-west-1_env-a_network_vpc
+version: 3

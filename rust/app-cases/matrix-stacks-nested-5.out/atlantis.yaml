@@ -1,0 +1,25 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: catalog/vpc
+  execution_order_group: 0
+  name: catalog_vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  depends_on:
+  - catalog_vpc
+  dir: catalog/db
+  execution_order_group: 1
+  name: catalog_db
+version: 3

@@ -37,6 +37,7 @@ pub struct Engine {
     files: DashMap<String, Memo<Arc<ParsedFile>>>,
     exists: DashMap<String, bool>,
     dirs: DashMap<String, bool>,
+    values: DashMap<String, Option<Value>>,
     bases: DashMap<BaseKey, Memo<Arc<Base>>>,
     partials: DashMap<BaseKey, Memo<Arc<Partial>>>,
     read_configs: DashMap<String, Memo<Value>>,
@@ -52,6 +53,27 @@ static ENGINE: LazyLock<Engine> = LazyLock::new(|| Engine {
 
 pub fn engine() -> &'static Engine {
     &ENGINE
+}
+
+/// Whether configs may run commands while the config is generated
+/// (`--allow-config-command-execution`). Off by default: generation runs
+/// on unreviewed pull requests, with the credentials of whatever runs it.
+static ALLOW_COMMANDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn allow_command_execution(allow: bool) {
+    ALLOW_COMMANDS.store(allow, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// An ordinary evaluation error, as in the original: the config that needed
+/// the command is skipped with a warning and the run carries on.
+fn refuse_command(name: &str) -> Res<()> {
+    if ALLOW_COMMANDS.load(std::sync::atomic::Ordering::Relaxed) {
+        return Ok(());
+    }
+    Err(format!(
+        "the \"{name}\" function is not available during config generation; \
+         pass --allow-config-command-execution to allow it"
+    ))
 }
 
 fn memo<K: std::hash::Hash + Eq + Clone, T: Clone>(
@@ -405,7 +427,7 @@ impl Host for TgHost<'_> {
                 ORIGINAL_USED.with(|c| c.set(true));
                 Ok(Value::str(paths::dir(&paths::abs(&self.ctx.original))))
             }
-            "get_working_dir" => Ok(Value::str(self.ctx.working_dir())),
+            "get_working_dir" => refuse_command(name).map(|()| Value::str(self.ctx.working_dir())),
             "get_repo_root" => self.eng.git_root(&self.ctx.working_dir()).map(Value::str),
             "get_path_from_repo_root" => {
                 let wd = self.ctx.working_dir();
@@ -439,7 +461,9 @@ impl Host for TgHost<'_> {
                     "InvalidGetEnvParams: Expected one or two parameters for get_env but got {n}"
                 )),
             }),
-            "run_cmd" => strs().and_then(|p| self.run_cmd(p).map(Value::str)),
+            "run_cmd" => refuse_command(name)
+                .and_then(|()| strs())
+                .and_then(|p| self.run_cmd(p).map(Value::str)),
             "read_terragrunt_config" => {
                 if args.is_empty() || args.len() > 2 {
                     Err(format!(
@@ -471,11 +495,13 @@ impl Host for TgHost<'_> {
                 Some(path) => Ok(Value::str(path)),
                 None => Err("mark_as_read requires a path".into()),
             }),
+            "sops_decrypt_file" => refuse_command(name).and_then(|()| {
+                Err("sops_decrypt_file() is not supported by this tool".to_string())
+            }),
             "get_aws_account_id"
             | "get_aws_account_alias"
             | "get_aws_caller_identity_arn"
             | "get_aws_caller_identity_user_id"
-            | "sops_decrypt_file"
             | "read_tfvars_file" => Err(format!(
                 "{name}() is not supported by this tool; it needs credentials or external \
                  tooling the generator does not use"
@@ -501,6 +527,44 @@ fn include_host<'a>(eng: &'a Engine, ctx: &'a Ctx, file: &ParsedFile) -> TgHost<
     }
 }
 
+/// The `values` variable for the config being processed: the attributes of
+/// a `terragrunt.values.hcl` file next to it, if there is one. A sidecar
+/// that cannot be read or evaluated is ignored.
+fn sidecar_values(eng: &Engine, ctx: &Ctx) -> Option<Value> {
+    let dir = paths::dir(&ctx.config_path);
+    if let Some(v) = eng.values.get(&dir) {
+        return v.clone();
+    }
+    let path = paths::join2(&dir, "terragrunt.values.hcl");
+    let result = (|| {
+        if !eng.exists(&path) {
+            return None;
+        }
+        let file = eng.file(&path).ok()?;
+        let host = include_host(eng, ctx, &file);
+        let roots = BTreeMap::new();
+        let mut out = BTreeMap::new();
+        for (name, expr) in &file.top_attrs {
+            out.insert(name.clone(), Eval::new(&roots, &host).eval(expr).ok()?);
+        }
+        if let Some(e) = &file.inputs {
+            out.insert("inputs".to_string(), Eval::new(&roots, &host).eval(e).ok()?);
+        }
+        Some(Value::map(out))
+    })();
+    eng.values.insert(dir, result.clone());
+    result
+}
+
+/// Root variables available before locals exist.
+fn initial_roots(eng: &Engine, ctx: &Ctx) -> BTreeMap<String, Value> {
+    let mut roots = BTreeMap::new();
+    if let Some(v) = sidecar_values(eng, ctx) {
+        roots.insert("values".to_string(), v);
+    }
+    roots
+}
+
 /// Decode the `include` blocks of `file`. They are evaluated before locals
 /// exist, so only functions are available.
 pub fn eval_includes(eng: &Engine, file: &ParsedFile, ctx: &Ctx) -> Res<Vec<IncludeCfg>> {
@@ -508,7 +572,7 @@ pub fn eval_includes(eng: &Engine, file: &ParsedFile, ctx: &Ctx) -> Res<Vec<Incl
         return Ok(vec![]);
     }
     let host = include_host(eng, ctx, file);
-    let roots = BTreeMap::new();
+    let roots = initial_roots(eng, ctx);
     let mut ev = Eval::new(&roots, &host);
     let mut out = Vec::with_capacity(file.includes.len());
     for inc in &file.includes {
@@ -569,7 +633,7 @@ pub fn has_plain_terraform_source(eng: &Engine, file: &ParsedFile, ctx: &Ctx) ->
         return false;
     };
     let host = include_host(eng, ctx, file);
-    let roots = BTreeMap::new();
+    let roots = initial_roots(eng, ctx);
     matches!(
         Eval::new(&roots, &host).eval(src),
         Ok(Value::Str(_) | Value::Num(_) | Value::Bool(_))
@@ -636,12 +700,12 @@ fn eval_base_uncached(
         ));
     }
 
-    let mut roots: BTreeMap<String, Value> = BTreeMap::new();
+    let mut roots: BTreeMap<String, Value> = initial_roots(eng, ctx);
 
     // Feature flags.
     if !file.features.is_empty() {
         let host = include_host(eng, ctx, file);
-        let empty = BTreeMap::new();
+        let empty = initial_roots(eng, ctx);
         let mut flags = BTreeMap::new();
         for f in &file.features {
             let name = f.labels.first().cloned().unwrap_or_default();
@@ -743,7 +807,7 @@ fn eval_base_uncached(
 fn local_blocker(attr: &parse::LocalAttr, done: &BTreeMap<String, Value>) -> Option<String> {
     for r in &attr.refs {
         match r.root.as_str() {
-            "include" | "feature" => {}
+            "include" | "feature" | "values" => {}
             "local" => match r.path.first() {
                 None => return Some("This local var name can not be determined.".into()),
                 Some(name) if !done.contains_key(name) => {
@@ -1065,9 +1129,22 @@ fn append_unique(target: &mut Vec<String>, source: &[String]) {
     }
 }
 
-fn eval_block_fully(ev: &mut Eval, b: &AttrBlock, what: &str) -> Res<BTreeMap<String, Value>> {
+/// Evaluate the attributes of a block that the generator reads, and only
+/// those. Everything else in the block (environment variables for the plan,
+/// hooks, mock outputs) is left alone: it cannot affect the generated
+/// config, and it is where configs put the commands and secrets lookups
+/// that must not run while a pull request is still unreviewed.
+fn eval_block(
+    ev: &mut Eval,
+    b: &AttrBlock,
+    what: &str,
+    wanted: &[&str],
+) -> Res<BTreeMap<String, Value>> {
     let mut out = BTreeMap::new();
     for (k, e) in &b.attrs {
+        if !wanted.contains(&k.as_str()) {
+            continue;
+        }
         out.insert(
             k.clone(),
             ev.eval(e).map_err(|e| format!("{what}: {k}: {e}"))?,
@@ -1109,7 +1186,7 @@ fn partial_parse_uncached(
     for d in &file.dependency_blocks {
         let name = d.labels.first().cloned().unwrap_or_default();
         let what = format!("{}: dependency \"{name}\"", file.path);
-        let attrs = eval_block_fully(&mut ev, d, &what)?;
+        let attrs = eval_block(&mut ev, d, &what, &["config_path", "enabled"])?;
         let config_path = match attrs.get("config_path") {
             None => {
                 return Err(format!(
@@ -1148,7 +1225,7 @@ fn partial_parse_uncached(
     // dependencies block
     if let Some(d) = &file.dependencies {
         let what = format!("{}: dependencies", file.path);
-        let attrs = eval_block_fully(&mut ev, d, &what)?;
+        let attrs = eval_block(&mut ev, d, &what, &["paths"])?;
         let paths_val = attrs.get("paths").cloned().ok_or_else(|| {
             format!("{what}: Missing required argument: The argument \"paths\" is required")
         })?;
@@ -1162,7 +1239,7 @@ fn partial_parse_uncached(
     // terraform block
     if let Some(tf) = &file.terraform {
         let what = format!("{}: terraform", file.path);
-        let attrs = eval_block_fully(&mut ev, tf, &what)?;
+        let attrs = eval_block(&mut ev, tf, &what, &["source"])?;
         let mut t = Terraform {
             source: match attrs.get("source") {
                 None | Some(Value::Null) => None,
@@ -1176,8 +1253,13 @@ fn partial_parse_uncached(
         for (kind, nb) in &tf.blocks {
             let label = nb.labels.first().cloned().unwrap_or_default();
             let nwhat = format!("{what}: {kind} \"{label}\"");
-            let mut nattrs = eval_block_fully(&mut ev, nb, &nwhat)?;
             if kind == "extra_arguments" {
+                let mut nattrs = eval_block(
+                    &mut ev,
+                    nb,
+                    &nwhat,
+                    &["arguments", "required_var_files", "optional_var_files"],
+                )?;
                 let mut take = |k: &str| -> Res<Option<Vec<String>>> {
                     match nattrs.remove(k) {
                         Some(v) => opt_string_list(v, &format!("{nwhat}: {k}")),

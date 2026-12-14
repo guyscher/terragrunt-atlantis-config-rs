@@ -118,6 +118,27 @@ projects:
     when_modified:
     - '*.hcl'
     - '*.tf*'
+    - ../root.hcl
+  dir: cli_exclude/excluded
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../root.hcl
+  dir: cli_exclude/excluded_apply_only
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../root.hcl
+  dir: cli_exclude/planned
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
   dir: different_workflow_names/defaultWorkflow
 - autoplan:
     enabled: false
@@ -330,6 +351,12 @@ projects:
     when_modified:
     - '*.hcl'
     - '*.tf*'
+  dir: opentofu_provider_syntax
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
     - ../../parent/terragrunt.hcl
     - some_parent_dep
     - ../file_in_parent_of_child.json
@@ -492,6 +519,93 @@ projects:
     when_modified:
     - '*.hcl'
     - '*.tf*'
+  dir: stacks_basic/app-a
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_basic/app-b
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../app-a/terragrunt.hcl
+  dir: stacks_basic/app-c
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  dir: stacks_hcl_example/units/app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_hcl_example/units/vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_local_units/stack/.terragrunt-stack/vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  dir: stacks_local_units/stack/app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_local_units/stack/vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  dir: stacks_nested/catalog/db
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_nested/catalog/vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../shared/vpc/terragrunt.hcl
+  dir: stacks_with_patterns/environments/production/app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../shared/vpc/terragrunt.hcl
+  dir: stacks_with_patterns/environments/staging/app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stacks_with_patterns/shared/vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
     - ../terragrunt.hcl
   dir: terraform_version/inherit_from_parent
   terraform_version: 0.12.9001
@@ -561,6 +675,13 @@ projects:
     - '*.tf*'
     - ../dependency/terragrunt.hcl
   dir: terragrunt_dependency/depender
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: values_sidecar
+  workflow: values-staging
 - autoplan:
     enabled: false
     when_modified:

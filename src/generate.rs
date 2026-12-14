@@ -39,6 +39,8 @@ pub struct Opts {
     pub use_project_markers: bool,
     pub execution_order_groups: bool,
     pub depends_on: bool,
+    pub exclude_paths: Vec<String>,
+    pub allow_config_command_execution: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -144,9 +146,9 @@ fn resolve_locals(locals: &BTreeMap<String, Value>) -> Res<ResolvedLocals> {
             match item {
                 Value::Str(s) => r.extra_dependencies.push(s.to_string()),
                 _ => {
-                    return Err(format!(
+                    return Err(crate::value::fatal(format!(
                         "extra_atlantis_dependencies contains non-string value at position {pos}"
-                    ));
+                    )));
                 }
             }
         }
@@ -812,6 +814,8 @@ fn get_all_project_hcl_dirs(o: &Opts) -> HashMap<String, Vec<String>> {
 struct OldConfig {
     projects: Vec<Project>,
     workflows: Option<Y>,
+    /// The file as it was, to carry sections over verbatim.
+    raw: String,
 }
 
 fn y_str(y: Option<&Y>, field: &str) -> Res<String> {
@@ -885,6 +889,7 @@ fn read_old_config(output_path: &str) -> Res<Option<OldConfig>> {
     Ok(Some(OldConfig {
         projects,
         workflows,
+        raw: text,
     }))
 }
 
@@ -966,10 +971,83 @@ fn included_by_earlier(candidates: &[&String]) -> Vec<bool> {
     skipped
 }
 
+fn warn(msg: &str) {
+    eprintln!("level=warning msg={:?}", msg);
+}
+
+/// `--exclude` patterns as paths relative to the repository root. A pattern
+/// given as an absolute path, or starting with `.`, is resolved against the
+/// current directory first.
+fn normalize_filter_paths(filters: &[String], root: &str) -> Vec<String> {
+    let abs_root = paths::abs(root);
+    filters
+        .iter()
+        .map(|f| {
+            if (paths::is_abs(f) || f.starts_with('.'))
+                && let Ok(rel) = paths::rel(&abs_root, &paths::abs(f))
+                && !rel.starts_with("..")
+            {
+                return rel;
+            }
+            f.clone()
+        })
+        .collect()
+}
+
+/// Whether `pattern` selects the directory `path` or one of its ancestors.
+/// A plain path selects itself and everything beneath it; a glob (`*`, `?`,
+/// `[...]`, and `**` for any number of segments) is tried at every level.
+fn dir_glob_matches(pattern: &str, path: &str) -> bool {
+    let pattern = pattern.strip_suffix('/').unwrap_or(pattern);
+    if !pattern.contains(['*', '?', '[', '\\']) {
+        return path == pattern || path.starts_with(&format!("{pattern}/"));
+    }
+    let segs: Vec<&str> = pattern.split('/').collect();
+    let mut d = path;
+    loop {
+        let parts: Vec<&str> = d.split('/').collect();
+        if match_segments(&segs, &parts) {
+            return true;
+        }
+        match d.rfind('/') {
+            Some(idx) if idx > 0 => d = &d[..idx],
+            _ => return false,
+        }
+    }
+}
+
+fn match_segments(pattern: &[&str], name: &[&str]) -> bool {
+    let Some((head, tail)) = pattern.split_first() else {
+        return name.is_empty();
+    };
+    if *head == "**" {
+        return match_segments(tail, name)
+            || (!name.is_empty() && match_segments(pattern, &name[1..]));
+    }
+    let Some((first, rest)) = name.split_first() else {
+        return false;
+    };
+    let options = glob::MatchOptions {
+        case_sensitive: true,
+        require_literal_separator: true,
+        require_literal_leading_dot: false,
+    };
+    glob::Pattern::new(head)
+        .map(|p| p.matches_with(first, options))
+        .unwrap_or(false)
+        && match_segments(tail, rest)
+}
+
 /// Runs the generator and returns the YAML document and the number of
 /// projects in it.
 pub fn run(mut o: Opts) -> Res<(String, usize)> {
     o.git_root = format!("{}/", paths::abs(&o.git_root));
+    tg::allow_command_execution(o.allow_config_command_execution);
+    if o.allow_config_command_execution {
+        warn(
+            "--allow-config-command-execution is set: run_cmd() in the repository's configs will run commands with this process's credentials",
+        );
+    }
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(o.num_executors.max(1))
         .stack_size(16 * 1024 * 1024)
@@ -999,6 +1077,7 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
     let old = read_old_config(&o.output_path)?;
     let mut projects: Vec<Project> = Vec::new();
     let mut workflows: Option<Y> = None;
+    let mut old_raw = String::new();
     if let Some(old) = old {
         if o.preserve_workflows {
             workflows = old.workflows;
@@ -1006,8 +1085,10 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         if o.preserve_projects {
             projects = old.projects;
         }
+        old_raw = old.raw;
     }
 
+    let mut failed = 0usize;
     let state = State {
         opts: o.clone(),
         dependencies: DashMap::new(),
@@ -1045,8 +1126,24 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
                     }
                 })
                 .collect();
-            for result in created {
-                let Some(project) = result? else { continue };
+            for (result, path) in created.into_iter().zip(&candidates) {
+                let project = match result {
+                    Ok(Some(project)) => project,
+                    Ok(None) => continue,
+                    // One config that cannot be evaluated is skipped with a
+                    // warning, so that it cannot take every other project
+                    // down with it. Errors about this tool's own settings,
+                    // and refused command execution, still stop the run.
+                    Err(e) if crate::value::is_fatal(&e) => return Err(e),
+                    Err(e) => {
+                        warn(&format!(
+                            "Skipping {path}: {}",
+                            crate::value::display_error(&e)
+                        ));
+                        failed += 1;
+                        continue;
+                    }
+                };
                 if o.preserve_projects {
                     match projects.iter().position(|p| p.dir == project.dir) {
                         Some(i) => projects[i] = project,
@@ -1070,6 +1167,17 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
                 projects.push(project);
             }
         }
+    }
+
+    if failed > 0 && projects.is_empty() {
+        return Err(format!(
+            "generation failed: every discovered module ({failed}) errored; see warnings above"
+        ));
+    }
+
+    if !o.exclude_paths.is_empty() {
+        let patterns = normalize_filter_paths(&o.exclude_paths, &git_root);
+        projects.retain(|p| !patterns.iter().any(|ex| dir_glob_matches(ex, &p.dir)));
     }
 
     projects.sort_by(|a, b| a.dir.cmp(&b.dir));
@@ -1102,7 +1210,11 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
                     {
                         group = g + 1;
                     }
-                    depends_on_list.push(projects[di].name.clone());
+                    // Several watched files can belong to the same project;
+                    // it is listed once.
+                    if !depends_on_list.contains(&projects[di].name) {
+                        depends_on_list.push(projects[di].name.clone());
+                    }
                 }
                 // `index` maps a dir to its last project, as the original's
                 // map of pointers does.
@@ -1120,9 +1232,7 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
             round += 1;
         }
         if has_changes {
-            eprintln!(
-                "level=warning msg=\"Computing execution_order_groups failed. Probably cycle exists\""
-            );
+            warn("Computing execution_order_groups failed. Probably cycle exists");
         }
         if o.execution_order_groups {
             projects.sort_by(|a, b| {
@@ -1146,10 +1256,83 @@ fn run_inner(o: Opts) -> Res<(String, usize)> {
         ));
     }
     doc.push(("version".into(), Y::Int(3)));
+    // Preserved workflows are carried over as written, so that their key
+    // order and comments survive regeneration. So is every top-level key
+    // this tool does not manage.
+    let mut sections: Vec<String> = Vec::new();
     if let Some(w) = workflows {
-        doc.push(("workflows".into(), w));
+        match top_level_section(&old_raw, "workflows") {
+            Some(section) => sections.push(section),
+            None => doc.push(("workflows".into(), w)),
+        }
     }
-    Ok((yaml::emit(&Y::Map(doc)), projects.len()))
+    for key in top_level_keys(&old_raw) {
+        if !MANAGED_KEYS.contains(&key.as_str()) {
+            sections.extend(top_level_section(&old_raw, &key));
+        }
+    }
+    let mut text = yaml::emit(&Y::Map(doc));
+    for section in sections {
+        text = format!(
+            "{}\n{}\n",
+            text.trim_end_matches('\n'),
+            section.trim_end_matches(['\r', '\n'])
+        );
+    }
+    Ok((text, projects.len()))
+}
+
+/// Top-level keys of the output that this tool writes itself.
+const MANAGED_KEYS: &[&str] = &[
+    "version",
+    "automerge",
+    "parallel_plan",
+    "parallel_apply",
+    "projects",
+    "workflows",
+];
+
+/// The lines of a YAML document that make up the top-level key `key`, as
+/// written: from its header up to the next top-level key.
+fn top_level_section(yaml_text: &str, key: &str) -> Option<String> {
+    let normalised = yaml_text.replace("\r\n", "\n");
+    let lines: Vec<&str> = normalised.split('\n').collect();
+    let header = format!("{key}:");
+    let start = lines.iter().position(|line| {
+        let trimmed = line.trim_end_matches([' ', '\t']);
+        trimmed == header
+            || (trimmed.starts_with(&format!("{header} "))
+                && !line.starts_with(' ')
+                && !line.starts_with('\t'))
+    })?;
+    let end = lines[start + 1..]
+        .iter()
+        .position(|line| {
+            !(line.is_empty()
+                || line.starts_with(' ')
+                || line.starts_with('\t')
+                || line.starts_with('-'))
+        })
+        .map(|i| start + 1 + i)
+        .unwrap_or(lines.len());
+    let section = lines[start..end].join("\n");
+    Some(format!("{}\n", section.trim_end_matches([' ', '\t', '\n'])))
+}
+
+fn top_level_keys(yaml_text: &str) -> Vec<String> {
+    yaml_text
+        .replace("\r\n", "\n")
+        .split('\n')
+        .filter(|line| {
+            !(line.is_empty()
+                || line.starts_with(' ')
+                || line.starts_with('\t')
+                || line.starts_with('#')
+                || line.starts_with('-')
+                || *line == "---")
+        })
+        .filter_map(|line| line.find(':').map(|i| line[..i].trim().to_string()))
+        .collect()
 }
 
 #[cfg(test)]
@@ -1181,6 +1364,44 @@ mod tests {
                 "{remote}"
             );
         }
+    }
+
+    #[test]
+    fn dir_globs_select_a_directory_and_everything_beneath_it() {
+        assert!(dir_glob_matches("live/prod", "live/prod"));
+        assert!(dir_glob_matches("live/prod/", "live/prod/eu/vpc"));
+        assert!(!dir_glob_matches("live/prod", "live/production"));
+        assert!(dir_glob_matches("live/*/vpc", "live/prod/vpc/subnets"));
+        assert!(!dir_glob_matches("live/*/vpc", "live/prod/eu/vpc"));
+        assert!(dir_glob_matches("**/vpc", "live/prod/eu/vpc"));
+        assert!(dir_glob_matches("**/prod", "live/prod/eu/vpc"));
+        assert!(!dir_glob_matches("**/qa", "live/prod/eu/vpc"));
+    }
+
+    #[test]
+    fn exclude_patterns_are_made_relative_to_the_root() {
+        let got = normalize_filter_paths(&["/repo/live/prod".into(), "live/qa".into()], "/repo/");
+        assert_eq!(got, vec!["live/prod".to_string(), "live/qa".to_string()]);
+        let outside = normalize_filter_paths(&["/elsewhere/x".into()], "/repo/");
+        assert_eq!(outside, vec!["/elsewhere/x".to_string()]);
+    }
+
+    #[test]
+    fn sections_of_an_old_config_are_taken_as_written() {
+        let old = "version: 3\nworkflows:\n  b: 1 # keep me\n  a:\n  - x\ncustom_key: true\nprojects:\n- dir: a\n";
+        assert_eq!(
+            top_level_section(old, "workflows").unwrap(),
+            "workflows:\n  b: 1 # keep me\n  a:\n  - x\n"
+        );
+        assert_eq!(
+            top_level_section(old, "custom_key").unwrap(),
+            "custom_key: true\n"
+        );
+        assert_eq!(top_level_section(old, "missing"), None);
+        assert_eq!(
+            top_level_keys(old),
+            vec!["version", "workflows", "custom_key", "projects"]
+        );
     }
 
     #[test]
