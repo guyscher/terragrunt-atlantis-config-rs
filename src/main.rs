@@ -161,6 +161,23 @@ struct GenerateArgs {
           default_value_t = false, default_missing_value = "true")]
     depends_on: bool,
 
+    /// Default terraform distribution to specify for all modules (e.g. "tofu"). Can be overridden by the atlantis_terraform_distribution local
+    #[arg(long, default_value = "")]
+    terraform_distribution: String,
+
+    /// Only include projects whose autoplan triggers were touched between the given git ref and HEAD (e.g. origin/main)
+    #[arg(long, default_value = "")]
+    filter_git: String,
+
+    /// Tell Atlantis to delete the source branch on merge
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    delete_source_branch_on_merge: bool,
+
+    /// Parsing engine. This port implements 'library' (the embedded evaluator); 'auto' selects it. 'cli' is not implemented
+    #[arg(long, default_value = "auto")]
+    engine: String,
+
     /// Comma-separated paths or glob expressions to subtract from the discovered projects. Directories and everything beneath a matched directory are dropped
     #[arg(long, value_delimiter = ',', action = ArgAction::Append)]
     exclude: Vec<String>,
@@ -180,6 +197,20 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         return Err("required flag(s) \"create-project-name\" not set".into());
     }
     let _ = (a.create_parent_project, &a.ignored);
+    match a.engine.as_str() {
+        "auto" | "library" => {}
+        "cli" => {
+            return Err(
+                "--engine cli is not implemented by this port; use the library engine (the default)"
+                    .into(),
+            );
+        }
+        other => {
+            return Err(format!(
+                "unknown engine {other:?}: expected auto, library or cli"
+            ));
+        }
+    }
     let output_path = a.output.clone();
     let opts = generate::Opts {
         git_root: a.root.unwrap_or_else(|| paths::cwd().to_string()),
@@ -206,6 +237,9 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         execution_order_groups: a.execution_order_groups,
         depends_on: a.depends_on,
         exclude_paths: a.exclude,
+        default_terraform_distribution: a.terraform_distribution,
+        git_filter: a.filter_git,
+        delete_source_branch_on_merge: a.delete_source_branch_on_merge,
         allow_config_command_execution: a.allow_config_command_execution,
     };
     // A line when the run starts and one when it ends, so that a run with

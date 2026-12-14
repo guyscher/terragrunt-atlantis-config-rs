@@ -9,7 +9,8 @@ same exit status and a byte-identical output file.
 
 Cases come from three places:
   * every `runTest` call in upstream's cmd/generate_test.go,
-  * a flag matrix over every directory in upstream's test_examples/,
+  * a flag matrix over every directory in upstream's test_examples/ and
+    test_examples_issues/,
   * runs that start from an existing output file (the preserve-* flags).
 """
 import difflib
@@ -133,6 +134,12 @@ def matrix_cases():
     for d in sorted(os.listdir(os.path.join(TAC, "test_examples_errors"))):
         root = os.path.join("..", "test_examples_errors", d)
         cases.append((f"errors/{d}", ["--root", root], None))
+    issues = os.path.join(TAC, "test_examples_issues")
+    if os.path.isdir(issues):
+        for d in sorted(os.listdir(issues)):
+            for k, flags in enumerate(FLAG_SETS):
+                root = os.path.join("..", "test_examples_issues", d)
+                cases.append((f"issues/{d}/{k}", ["--root", root] + flags, None))
     basic = os.path.join("..", "test_examples", "basic_module")
     for k, flags in enumerate(
         [
