@@ -1,8 +1,9 @@
 //! terragrunt-atlantis-config: generates an Atlantis repo config for a
 //! repository of terragrunt projects.
 //!
-//! A Rust port of <https://github.com/transcend-io/terragrunt-atlantis-config>
-//! (v1.21.1) with the same command line and byte-identical output.
+//! A Rust port of <https://github.com/dbccompany/terragrunt-atlantis-config>
+//! (v1.26.5, library engine) with the same command line and byte-identical
+//! output for the features it implements.
 
 mod ast;
 mod eval;
@@ -23,7 +24,7 @@ use clap::{ArgAction, Args, Parser, Subcommand};
 const QUIET_ENV: &str = "TERRAGRUNT_ATLANTIS_CONFIG_QUIET";
 
 /// The upstream release whose behaviour this port reproduces.
-const UPSTREAM_VERSION: &str = "1.21.1";
+const UPSTREAM_VERSION: &str = "1.26.5";
 
 #[derive(Parser)]
 #[command(
@@ -160,6 +161,15 @@ struct GenerateArgs {
           default_value_t = false, default_missing_value = "true")]
     depends_on: bool,
 
+    /// Comma-separated paths or glob expressions to subtract from the discovered projects. Directories and everything beneath a matched directory are dropped
+    #[arg(long, value_delimiter = ',', action = ArgAction::Append)]
+    exclude: Vec<String>,
+
+    /// Allow command-executing config functions (run_cmd, sops_decrypt_file) during generation. Off by default
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    allow_config_command_execution: bool,
+
     /// Positional arguments are accepted and ignored, as in the original.
     #[arg(hide = true)]
     ignored: Vec<String>,
@@ -195,6 +205,8 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         use_project_markers: a.use_project_markers,
         execution_order_groups: a.execution_order_groups,
         depends_on: a.depends_on,
+        exclude_paths: a.exclude,
+        allow_config_command_execution: a.allow_config_command_execution,
     };
     // A line when the run starts and one when it ends, so that a run with
     // no errors still shows up in the Atlantis hook output. They go to
@@ -241,7 +253,7 @@ fn main() {
         Command::Generate(args) => {
             let given = std::env::args().any(|a| a.starts_with("--create-project-name"));
             if let Err(e) = generate(*args, given) {
-                eprintln!("Error: {e}");
+                eprintln!("Error: {}", value::display_error(&e));
                 std::process::exit(1);
             }
         }

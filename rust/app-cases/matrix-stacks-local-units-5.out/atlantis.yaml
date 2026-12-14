@@ -1,0 +1,33 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stack/.terragrunt-stack/vpc
+  execution_order_group: 0
+  name: stack_terragrunt-stack_vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: stack/vpc
+  execution_order_group: 0
+  name: stack_vpc
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../vpc/terragrunt.hcl
+    - ../vpc/*.tf*
+  depends_on:
+  - stack_vpc
+  dir: stack/app
+  execution_order_group: 1
+  name: stack_app
+version: 3

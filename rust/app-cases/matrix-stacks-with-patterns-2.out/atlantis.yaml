@@ -1,0 +1,28 @@
+automerge: false
+parallel_apply: true
+parallel_plan: true
+projects:
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../shared/vpc/terragrunt.hcl
+  dir: environments/production/app
+  workspace: environments_production_app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+    - ../../../shared/vpc/terragrunt.hcl
+  dir: environments/staging/app
+  workspace: environments_staging_app
+- autoplan:
+    enabled: false
+    when_modified:
+    - '*.hcl'
+    - '*.tf*'
+  dir: shared/vpc
+  workspace: shared_vpc
+version: 3

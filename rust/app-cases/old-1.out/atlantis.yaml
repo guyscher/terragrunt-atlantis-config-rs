@@ -16,15 +16,15 @@ projects:
   workflow: w
 version: 3
 workflows:
-  count: 3
-  other: {}
   terragrunt:
-    apply:
-      steps:
-      - run: 'echo: hi # there'
     plan:
       steps:
       - run: terragrunt plan -no-color -out $PLANFILE
       - env:
           name: X
-          value: "true"
+          value: 'true'
+    apply:
+      steps:
+      - run: "echo: hi # there"
+  other: {}
+  count: 3

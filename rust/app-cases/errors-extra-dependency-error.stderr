@@ -1,2 +1,3 @@
-time="2026-12-13T16:28:[..]+02:00" level=info msg="Could not find an old config file. Starting from scratch"
+time="2026-12-14T11:14:57+02:00" level=info msg="Could not find an old config file. Starting from scratch"
+time="2026-12-14T11:14:57+02:00" level=warning msg="deprecated: the embedded terragrunt library engine (--engine=library) is frozen at terragrunt v0.99.x and will be removed in v1.27 of terragrunt-atlantis-config. Migrate to the CLI engine: upgrade terragrunt to v1.x (or run --engine=cli with a v1.x binary on PATH); --engine=auto does this automatically once terragrunt v1+ is installed."
 Error: extra_atlantis_dependencies contains non-string value at position 4
