@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the port with the original on flags that the main differential
-suite does not cover: --exclude, and how a config that fails to evaluate
-or that runs a command is handled.
+suite does not cover: --exclude, stacks, and how a config that fails to
+evaluate or that runs a command is handled.
 
     scripts/check-flags.py <upstream checkout> <original binary> <port binary>
 
@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.dont_write_bytecode = True
+import stack_cases  # noqa: E402
+
 if len(sys.argv) != 4:
     sys.exit(__doc__)
 
@@ -21,6 +24,78 @@ CMD = os.path.join(TAC, "cmd")
 ISSUES = os.path.join("..", "test_examples_issues", "depends_on_duplicate")
 LIVE = os.path.join("..", "test_examples", "terragrunt-infrastructure-live-example")
 CHAINED = os.path.join("..", "test_examples", "chained_dependencies")
+STACKS_ON = ["--enable-stacks"]
+STACKS_ORDERED = STACKS_ON + ["--execution-order-groups", "--depends-on", "--create-project-name"]
+STACKS_DEFINED = STACKS_ON + ["--stack-definition-file", "atlantis-stacks.yaml"]
+
+
+def example(name):
+    return os.path.join("..", "test_examples", name)
+
+
+def issue(name):
+    return os.path.join("..", "test_examples_issues", name)
+
+
+# The invocations of upstream's stack tests outside cmd/generate_test.go,
+# every stack fixture with stacks enabled, and the stack flags.
+STACK_FIXTURES = [
+    ("local additions are folded into the stack (stack_local_additions_test.go)",
+     STACKS_ON + ["--root", issue("stack_generated_units")]),
+    ("a classic module under a nested stack (stack_nested_classic_test.go)",
+     STACKS_ON + ["--root", issue("stack_nested_classic")]),
+    ("catalog units without the flag (catalog_skip_test.go)",
+     ["--root", issue("stack_catalog_units")]),
+    ("catalog units with the flag", STACKS_ON + ["--root", issue("stack_catalog_units")]),
+    ("no stacks in the repository (stacks_deprecation_test.go)",
+     STACKS_ON + ["--root", example("basic_module")]),
+    ("generated units, ordered", STACKS_ORDERED + ["--root", issue("stack_generated_units")]),
+    ("nested classic, ordered", STACKS_ORDERED + ["--root", issue("stack_nested_classic")]),
+    ("catalog units, ordered", STACKS_ORDERED + ["--root", issue("stack_catalog_units")]),
+    ("generated units, names and workspaces",
+     STACKS_ON + ["--root", issue("stack_generated_units"), "--create-project-name",
+                  "--create-workspace", "--autoplan"]),
+    ("nested classic, without cascading",
+     STACKS_ON + ["--root", issue("stack_nested_classic"), "--cascade-dependencies=false"]),
+    ("definition file", STACKS_DEFINED + ["--root", example("stacks_basic")]),
+    ("definition file, ordered",
+     STACKS_DEFINED + STACKS_ORDERED[1:] + ["--root", example("stacks_basic")]),
+    ("definition file, absolute path",
+     STACKS_ON + ["--stack-definition-file",
+                  os.path.join(TAC, "test_examples", "stacks_basic", "atlantis-stacks.yaml"),
+                  "--create-project-name", "--root", example("stacks_basic")]),
+    ("definition file that does not exist",
+     STACKS_ON + ["--stack-definition-file", "missing.yaml", "--root", example("stacks_basic")]),
+    ("definition file without --enable-stacks",
+     ["--stack-definition-file", "atlantis-stacks.yaml", "--root", example("stacks_basic")]),
+    ("definition file, its workflow over --stack-workflow and --workflow",
+     STACKS_DEFINED + ["--stack-workflow", "sw", "--workflow", "w", "--create-workspace",
+                       "--root", example("stacks_basic")]),
+    ("definition file with patterns", STACKS_DEFINED + ["--root", example("stacks_with_patterns")]),
+    ("definition file with patterns, ordered",
+     STACKS_DEFINED + STACKS_ORDERED[1:] + ["--root", example("stacks_with_patterns")]),
+    ("definition file with patterns, flag defaults",
+     STACKS_DEFINED + ["--stack-workflow", "sw", "--autoplan", "--terraform-version", "1.2.3",
+                       "--apply-requirements", "approved", "--create-workspace",
+                       "--root", example("stacks_with_patterns")]),
+    ("--stack-workflow",
+     STACKS_ON + ["--stack-workflow", "sw", "--root", example("stacks_hcl_example")]),
+    ("--stack-workflow over --workflow",
+     STACKS_ON + ["--stack-workflow", "sw", "--workflow", "w",
+                  "--root", example("stacks_hcl_example")]),
+    ("--workflow alone applies to stacks",
+     STACKS_ON + ["--workflow", "w", "--root", example("stacks_hcl_example")]),
+    ("--stack-workflow without --enable-stacks",
+     ["--stack-workflow", "sw", "--root", example("stacks_hcl_example")]),
+    ("--enable-stacks=false", ["--enable-stacks=false", "--root", example("stacks_hcl_example")]),
+    ("--enable-stacks=true", ["--enable-stacks=true", "--root", example("stacks_nested")]),
+    ("nested stacks, ordered", STACKS_ORDERED + ["--root", example("stacks_nested")]),
+    ("local units, ordered", STACKS_ORDERED + ["--root", example("stacks_local_units")]),
+    ("local units, filtered to the stack",
+     STACKS_ON + ["--filter", os.path.join(example("stacks_local_units"), "stack"),
+                  "--root", example("stacks_local_units")]),
+    ("an example without stacks, ordered", STACKS_ORDERED + ["--root", CHAINED]),
+]
 
 # (name, args)
 SAME_OUTPUT = [
@@ -48,12 +123,14 @@ SAME_OUTPUT = [
     ("exclude with ordering",
      ["--exclude", "dependency", "--root", CHAINED, "--execution-order-groups",
       "--depends-on", "--create-project-name"]),
-]
+] + [("stacks: " + name, args) for name, args in STACK_FIXTURES]
 
 
-def run(binary, args, extra_env=None, cwd=CMD):
+def run(binary, args, extra_env=None, cwd=CMD, old=None):
     tmp = tempfile.mkdtemp()
     out = os.path.join(tmp, "atlantis.yaml")
+    if old is not None:
+        write(out, old)
     env = dict(os.environ, TERRAGRUNT_ATLANTIS_CONFIG_QUIET="1", **(extra_env or {}))
     extra = ["--engine", "library"] if binary == GO else []
     proc = subprocess.run([binary, "generate", "--output", out] + args + extra,
@@ -77,6 +154,18 @@ def scratch_repo(leaves):
     return root
 
 
+def scratch_tree(files):
+    """A repository from {relative path: text, or None for a directory}."""
+    root = os.path.realpath(tempfile.mkdtemp())
+    subprocess.run(["git", "init", "-q", root], check=True)
+    for rel, text in files.items():
+        if text is None:
+            os.makedirs(os.path.join(root, rel), exist_ok=True)
+        else:
+            write(os.path.join(root, rel), text.replace("@ROOT@", root))
+    return root
+
+
 GOOD = 'terraform {\n  source = "git::git@github.com:example/modules.git//x"\n}\n'
 BROKEN = GOOD + 'locals {\n  x = file("does-not-exist.txt")\n}\n'
 
@@ -93,6 +182,16 @@ def main():
         go, rs = run(GO, args), run(RS, args)
         same = (go[0] == 0) == (rs[0] == 0) and go[1] == rs[1]
         check(name, same, f"original exit={go[0]} port exit={rs[0]}")
+
+    # Stacks, in repositories made for the purpose (see stack_cases.py).
+    for name, files, args, cwd, old in stack_cases.CASES:
+        repo = scratch_tree(files)
+        args = ["--root", repo] + [a.replace("@ROOT@", repo) for a in args]
+        where = os.path.join(repo, cwd)
+        go, rs = run(GO, args, cwd=where, old=old), run(RS, args, cwd=where, old=old)
+        same = (go[0] == 0) == (rs[0] == 0) and go[1] == rs[1]
+        check(f"stacks: {name}", same,
+              f"{' '.join(args)}\noriginal exit={go[0]} port exit={rs[0]}\n{go[1]}\n---\n{rs[1]}")
 
     # --filter-git: only projects whose watched files changed since a ref.
     repo = scratch_repo({"a": GOOD, "b": GOOD, "c/deep": GOOD})

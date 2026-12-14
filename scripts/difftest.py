@@ -54,6 +54,14 @@ FLAG_SETS = [
     ["--project-hcl-files", "env.hcl"],
     ["--project-hcl-files", "env.hcl", "--create-hcl-project-childs", "--use-project-markers"],
     ["--project-hcl-files", "env.hcl", "--create-hcl-project-external-childs=false"],
+    ["--enable-stacks"],
+    [
+        "--enable-stacks",
+        "--execution-order-groups",
+        "--depends-on",
+        "--create-project-name",
+        "--autoplan",
+    ],
 ]
 
 # Cases on which the original deadlocks (a config that lists itself as a
@@ -62,7 +70,7 @@ ORIGINAL_DEADLOCKS = {"matrix/with_original_dir/2"}
 
 # Features of the original that this port does not implement. Cases that
 # need them are left out and counted.
-UNSUPPORTED_FLAGS = {"--enable-stacks"}
+UNSUPPORTED_FLAGS = set()
 
 OLD_CONFIG = """automerge: false
 parallel_apply: true
@@ -153,6 +161,10 @@ def matrix_cases():
     return cases
 
 
+CASE_TIMEOUT = 60
+HUNG = "<no answer within the time limit>"
+
+
 def run(binary, args, old):
     tmp = tempfile.mkdtemp()
     out = os.path.join(tmp, "atlantis.yaml")
@@ -162,13 +174,20 @@ def run(binary, args, old):
     # The original runs with its library engine, which is the one this port
     # reproduces. ORIGINAL_ARGS overrides the extra flags given to it.
     extra = os.environ.get("ORIGINAL_ARGS", "--engine library").split() if binary == GO else []
-    proc = subprocess.run(
-        [binary, "generate", "--output", out] + args + extra,
-        cwd=CMD,
-        capture_output=True,
-        text=True,
-        timeout=600,
-    )
+    # A case takes well under a second. The original hangs on some inputs:
+    # where the Go runtime notices, it aborts with a deadlock message; where
+    # it does not (seen on Linux), only a timeout ends the run.
+    try:
+        proc = subprocess.run(
+            [binary, "generate", "--output", out] + args + extra,
+            cwd=CMD,
+            capture_output=True,
+            text=True,
+            timeout=CASE_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return 1, None, HUNG
     content = open(out).read() if os.path.exists(out) else None
     shutil.rmtree(tmp)
     return (0 if proc.returncode == 0 else 1), content, proc.stderr
@@ -223,7 +242,8 @@ def main():
             continue
         # The original deadlocks on some inputs; there is nothing to compare
         # the port against in that case.
-        if "all goroutines are asleep - deadlock!" in go[2] and rs[0] == 0:
+        hung = go[2] == HUNG or "all goroutines are asleep - deadlock!" in go[2]
+        if hung and rs[0] == 0 and rs[2] != HUNG:
             crashed.append(name)
             continue
         fails += 1
