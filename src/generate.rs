@@ -53,6 +53,7 @@ pub struct Opts {
     pub depends_on: bool,
     pub exclude_paths: Vec<String>,
     pub allow_config_command_execution: bool,
+    pub allow_unmatched_filters: bool,
     pub enable_stacks: bool,
     pub stack_workflow: String,
     /// Relative to the repository root unless absolute.
@@ -809,7 +810,14 @@ fn get_all_terragrunt_files(o: &Opts, path: &str) -> Res<Vec<String>> {
             // A filter that matches nothing is an error, not an empty
             // config: a typo should not look like a healthy run.
             if matched.is_empty() {
-                return Err(format!("--filter {filter:?} matched no directories"));
+                if !o.allow_unmatched_filters {
+                    return Err(format!("--filter {filter:?} matched no directories"));
+                }
+                // A branch cut before a filtered directory existed is a
+                // healthy checkout, and its other filters still apply.
+                warn(&format!(
+                    "--filter {filter:?} matched no directories; ignored because of --allow-unmatched-filters"
+                ));
             }
             working_paths.extend(matched);
         }
