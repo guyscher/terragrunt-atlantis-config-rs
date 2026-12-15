@@ -221,6 +221,21 @@ def main():
     check("filter-git: an unknown ref is an error", go[0] != 0 and rs[0] != 0,
           f"original exit={go[0]} port exit={rs[0]}")
 
+    # A filter that matches nothing: an error in both, and in the port a
+    # warning with --allow-unmatched-filters (which the original lacks).
+    repo = scratch_repo({"good": GOOD})
+    args = ["--root", repo, "--filter", "no-such-dir", "--filter", "good"]
+    go, rs = run(GO, args, cwd=repo), run(RS, args, cwd=repo)
+    check("unmatched filter: an error by default", go[0] != 0 and rs[0] != 0
+          and "matched no directories" in go[2] and "matched no directories" in rs[2],
+          f"original exit={go[0]} port exit={rs[0]}\n{go[2]}\n---\n{rs[2]}")
+    allowed = run(RS, args + ["--allow-unmatched-filters"], cwd=repo)
+    only = run(RS, ["--root", repo, "--filter", "good"], cwd=repo)
+    check("unmatched filter: a warning with --allow-unmatched-filters",
+          allowed[0] == 0 and only[0] == 0 and allowed[1] == only[1]
+          and "no-such-dir" in allowed[2] and "level=warning" in allowed[2],
+          f"exit={allowed[0]}\n{allowed[2]}\n{allowed[1]}\n---\n{only[1]}")
+
     # One config that cannot be evaluated is skipped; the rest are kept.
     repo = scratch_repo({"good": GOOD, "broken": BROKEN})
     go, rs = run(GO, ["--root", repo], cwd=repo), run(RS, ["--root", repo], cwd=repo)

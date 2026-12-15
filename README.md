@@ -245,7 +245,9 @@ the cases above cover the original's fixtures, not your configs.
 - `--filter-git`, `--terraform-distribution` and the
   `atlantis_terraform_distribution` local, `.terraform-version` files,
   `--delete-source-branch-on-merge`.
-- A `--filter` that matches no directory is an error.
+- A `--filter` that matches no directory is an error. `--allow-unmatched-filters`,
+  which the original does not have, makes it a warning: use it when one
+  filter list runs on branches that predate some of its directories.
 - An included config is followed like any other dependency.
 
 ### Functions

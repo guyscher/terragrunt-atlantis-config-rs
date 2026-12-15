@@ -206,6 +206,11 @@ struct GenerateArgs {
           default_value_t = false, default_missing_value = "true")]
     allow_config_command_execution: bool,
 
+    /// Not in the original; library engine only. Turn a --filter that matches no directory into a warning instead of an error, for one filter list used on branches that predate some of its directories
+    #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
+          default_value_t = false, default_missing_value = "true")]
+    allow_unmatched_filters: bool,
+
     /// Enable Terragrunt stack discovery and generation. Stacks are discovered from terragrunt.stack.hcl files and, optionally, from the file given by --stack-definition-file
     #[arg(long, action = ArgAction::Set, num_args = 0..=1, require_equals = true,
           default_value_t = false, default_missing_value = "true")]
@@ -264,6 +269,7 @@ fn generate(a: GenerateArgs, create_project_name_given: bool) -> Result<(), Stri
         git_filter: a.filter_git,
         delete_source_branch_on_merge: a.delete_source_branch_on_merge,
         allow_config_command_execution: a.allow_config_command_execution,
+        allow_unmatched_filters: a.allow_unmatched_filters,
         enable_stacks: a.enable_stacks,
         stack_workflow: a.stack_workflow,
         stack_definition_file: a.stack_definition_file,

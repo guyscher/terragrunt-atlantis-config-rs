@@ -1,6 +1,6 @@
 [package]
 name = "terragrunt-atlantis-config"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "Generates Atlantis config for terragrunt projects. A fast Rust port of terragrunt-atlantis-config."
 license = "MIT"
